@@ -123,7 +123,7 @@ select:focus-visible,input[type=month]:focus-visible{outline:3px solid var(--tam
 .st-tt{background:repeating-linear-gradient(135deg,light-dark(#dfe8ff,#1f2b4a) 0 5px,var(--card) 5px 10px)}
 .legend i.st-tt{background:repeating-linear-gradient(135deg,light-dark(#c9d8ff,#2b3c66) 0 3px,var(--card) 3px 6px)}
 .day{isolation:isolate}
-.cal.cgm .day.lvfull{background:color-mix(in srgb,var(--lc) 42%,var(--card))}
+:root{--c-cg:light-dark(#dcd2fb,#382b66);--c-ce:light-dark(#fccbe0,#5c2343)}
 .cal.cgm .day.lvhalf::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;
  background:linear-gradient(to bottom right,var(--ca) calc(50% - 1.5px),var(--card) calc(50% - 1.5px) calc(50% + 1.5px),var(--cp) calc(50% + 1.5px))}
 .cal.cgm .day.lvam::before{background:linear-gradient(to top right,var(--ca) calc(50% - 1.5px),var(--card) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
@@ -457,6 +457,9 @@ details.done{margin-top:14px}details.done summary{cursor:pointer;color:var(--mut
    <div id="lvBal"></div>
    <h2>Congés posés</h2>
    <div id="lvList"></div>
+   <h2>Régularisations</h2>
+   <div id="lvReg"></div>
+   <div class="stack"><button class="btn sec" id="addReg" type="button">Ajouter une régularisation</button></div>
    <button class="linkbtn" id="goLvSet" type="button">Types, ordre de débit et règles de crédit : Paramètres ›</button>
   </div>
  </section>
@@ -1813,13 +1816,13 @@ function renderDays() {
     const key = dKey(y, m, d), st = dayStatus(y, m, d), hol = holidays(y)[key];
     const ovr = !!state.dayOverrides[key] && !vacationOn(key), lv = leaveDay(key);
     const half = x => x ? `<i class="${x.ov ? 'ov' : ''}" style="--c:${x.t ? lvColor(x.t) : 'var(--acc)'}"></i>` : '<i></i>';
-    const col = x => x ? (x.t ? lvColor(x.t) : 'var(--acc)') : '', tn = x => x ? `color-mix(in srgb,${col(x)} 42%,var(--card))` : 'transparent';
-    const full = !!(lv && lv.am && lv.pm && col(lv.am) === col(lv.pm));
+    // la case prend la couleur du type de jour (Congé / Voyage), jamais celle du compteur débité
+    const full = !!(lv && lv.am && lv.pm), dc = st === 'ce' || st === 've' ? 'var(--c-ce)' : 'var(--c-cg)', tn = x => x ? dc : 'transparent';
     // affichage Congés : une demi-journée garde la couleur du jour travaillé (site, télétravail…) sur l'autre moitié
     let shown = st;
-    if (dayMode === 'conges' && lv && !full && st === 'cg') { const b = state.dayOverrides[key] || defaultStatus(y, m, d); shown = b === 'maison' && isWorkDay(key) ? 'tt' : b; }
+    if (dayMode === 'conges' && lv && !full && ['cg', 'ce', 'vm', 've'].includes(st)) { const b = state.dayOverrides[key] || defaultStatus(y, m, d); shown = b === 'maison' && isWorkDay(key) ? 'tt' : b; }
     const lvTxt = lv ? ', congé ' + (lv.am && lv.pm ? 'journée' : lv.am ? 'matin' : 'après-midi') : '';
-    cells += `<button class="day st-${shown}${lv ? (full ? ' lvfull' : ' lvhalf' + (lv.am && !lv.pm ? ' lvam' : '')) : ''}${ovr ? ' ovr' : ''}${key === todayKey ? ' today' : ''}" type="button" data-d="${d}"${lv ? ` style="--lc:${col(lv.am || lv.pm)};--ca:${tn(lv.am)};--cp:${tn(lv.pm)}"` : ''}
+    cells += `<button class="day st-${shown}${lv ? (full ? ' lvfull' : ' lvhalf' + (lv.am && !lv.pm ? ' lvam' : '')) : ''}${ovr ? ' ovr' : ''}${key === todayKey ? ' today' : ''}" type="button" data-d="${d}"${lv ? ` style="--ca:${tn(lv.am)};--cp:${tn(lv.pm)}"` : ''}
       aria-label="${d} : ${STATUS[st]}${hol ? ', ' + hol : ''}${lvTxt}">${d}${hol ? '<small>férié</small>' : ''}${lv ? `<span class="lv">${half(lv.am)}${half(lv.pm)}</span>` : ''}</button>`;
   }
   const r = mealStats(i), cg = dayMode === 'conges';
@@ -1836,7 +1839,7 @@ function renderDays() {
         ${r.vm ? `<span><i class="st-vm"></i>Vacances maison ${r.vm}</span>` : ''}${r.ve ? `<span><i class="st-ve"></i>Vacances extérieur ${r.ve}</span>` : ''}</div></div>
       ${state.leaveTypes.length ? `<div class="lgg"><b>Compteurs de congés</b><div class="lvleg">${state.leaveTypes.map(t => `<span><i style="background:${lvColor(t.id)}"></i>${esc(t.name)}</span>`).join('')}</div></div>` : ''}
     </div>
-    <p class="hint">${cg ? 'Touchez un jour pour poser ou modifier un congé. Demi-journée : triangle en bas à gauche = matin, en bas à droite = après-midi. Barre hachurée : solde insuffisant.'
+    <p class="hint">${cg ? 'Touchez un jour pour poser ou modifier un congé. Demi-journée : triangle en bas à gauche = matin, en bas à droite = après-midi. Barre du bas : compteur débité, hachurée si le solde est insuffisant.'
       : 'Touchez un jour ouvré pour basculer entre sur site et télétravail, ou pour régler les repas d’un congé ou d’un déplacement. Les jours modifiés sont entourés de pointillés.'}</p>`;
   $('dPrev').onclick = () => { viewMonth--; render(); };
   $('dNext').onclick = () => { viewMonth++; render(); };
@@ -2397,6 +2400,15 @@ function renderLeaves() {
   $('lvList').innerHTML = (up.length ? '<div class="list">' + up.map(row).join('') + '</div>' : '<p class="empty">Aucun congé à venir.</p>')
     + (past.length ? `<details class="done"><summary>Passés (${past.length})</summary><div class="list">${past.map(row).join('')}</div></details>` : '');
   $('lvList').querySelectorAll('.row').forEach(b => b.onclick = () => editLeave(b.dataset.id));
+  // régularisations : mouvements ponctuels sur un compteur (solde de départ, récupération, correction)
+  const rg = state.leaveRules.filter(r => r.kind === 'ponctuel').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const rrow = r => `<button class="row${lvCounted(lvType(r.typeId)) ? '' : ' off'}" type="button" data-id="${esc(r.id)}"><span class="dot" style="background:${lvColor(r.typeId)}"></span>
+      <span class="t"><b>${esc(r.label || 'Régularisation')}</b><span>${esc(lvName(r.typeId))} · ${esc(r.date ? fdm(r.date, {year: 'numeric'}) : '')}</span></span>
+      <span class="v" style="color:${r.amount < 0 ? 'var(--acc)' : 'var(--epa)'}">${sgnJ(r.amount)}</span><span class="chev"></span></button>`;
+  $('lvReg').innerHTML = rg.length ? '<div class="list">' + rg.slice(0, 5).map(rrow).join('') + '</div>'
+      + (rg.length > 5 ? `<details class="done"><summary>Plus anciennes (${rg.length - 5})</summary><div class="list">${rg.slice(5).map(rrow).join('')}</div></details>` : '')
+    : '<p class="empty">Aucune régularisation. Elle sert à saisir un solde de départ, des jours de récupération ou une correction, en plus ou en moins.</p>';
+  $('lvReg').querySelectorAll('.row').forEach(b => b.onclick = () => editReg(b.dataset.id));
   // cascade
   const cas = state.leaveCfg.cascade.filter(id => lvCounted(lvType(id)));
   const fb = cas.includes(state.leaveCfg.fallback) ? state.leaveCfg.fallback : cas[cas.length - 1];
@@ -2428,13 +2440,47 @@ function renderLeaves() {
     : '<p class="empty">Aucun type.</p>';
   $('lvTypes').querySelectorAll('.row').forEach(b => b.onclick = () => editLvType(b.dataset.id));
   // règles
-  const rs = [...state.leaveRules].sort((a, b) => lvName(a.typeId).localeCompare(lvName(b.typeId), 'fr') || a.kind.localeCompare(b.kind));
+  const rs = state.leaveRules.filter(r => r.kind !== 'ponctuel').sort((a, b) => lvName(a.typeId).localeCompare(lvName(b.typeId), 'fr') || a.kind.localeCompare(b.kind));
   $('lvRules').innerHTML = rs.length ? '<div class="list">' + rs.map(r => `<button class="row${lvCounted(lvType(r.typeId)) ? '' : ' off'}" type="button" data-id="${esc(r.id)}">
       <span class="dot" style="background:${lvColor(r.typeId)}"></span><span class="t"><b>${esc(ruleTitle(r))}</b><span>${esc(ruleSub(r))}</span></span><span class="chev"></span></button>`).join('') + '</div>'
-    : '<p class="empty">Aucune règle : les soldes restent à zéro. Exemples : un solde de départ, un crédit chaque mois ou chaque année, le transfert d’un compteur vers un autre, l’expiration des jours non pris.</p>';
+    : '<p class="empty">Aucune règle. Exemples : un crédit chaque mois ou chaque année, le transfert d’un compteur vers un autre, l’expiration des jours non pris. Les soldes de départ et corrections se saisissent dans Planning › Congés › Régularisations.</p>';
   if (rs.some(r => r.kind === 'expire' && r.periodic !== false)) $('lvRules').insertAdjacentHTML('beforeend', '<p class="hint">A : année de l’expiration.</p>');
   $('lvRules').querySelectorAll('.row').forEach(b => b.onclick = () => editLvRule(b.dataset.id));
 }
+function editReg(id) {
+  const r = id ? state.leaveRules.find(x => x.id === id && x.kind === 'ponctuel') : null, counted = state.leaveTypes.filter(lvCounted);
+  if (!counted.length) return toast('Créez d’abord un type de congé avec suivi de solde (Paramètres › Congés)');
+  let neg = !!(r && r.amount < 0);
+  const fa = v => v || v === 0 ? Math.abs(Number(v)).toFixed(2).replace('.', ',') : '';
+  openSheet(`<h3>${r ? 'Modifier la régularisation' : 'Nouvelle régularisation'}</h3><form id="rgForm" novalidate>
+    <label class="f" for="rgType">Compteur</label><select id="rgType">${counted.map(t => `<option value="${esc(t.id)}" ${r && r.typeId === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+    <label class="f" for="rgDate">Date</label><input type="date" id="rgDate" value="${esc(r && r.date ? r.date : localToday())}">
+    <label class="f" for="rgAmt">Jours</label>
+    <div class="sgn"><button class="sgnbtn${neg ? ' isneg' : ''}" type="button" id="rgSgn" aria-label="Retirer des jours" aria-pressed="${neg}"><span>+</span><span>−</span></button>
+      <div class="suffix jours"><input inputmode="decimal" id="rgAmt" value="${fa(r && r.amount)}" placeholder="0,00"${neg ? ' class="neg"' : ''}></div></div>
+    <p class="hint" id="rgHint"></p>
+    <label class="f" for="rgLab">Motif (facultatif)</label><input type="text" id="rgLab" maxlength="40" value="${esc(r ? r.label || '' : '')}" placeholder="Ex. : Solde de départ">
+    <p class="err" id="rgErr"></p>
+    <div class="stack"><button class="btn" type="submit">Enregistrer</button>
+    ${r ? '<button class="btn danger" type="button" id="rgDel">Supprimer</button>' : ''}
+    <button class="btn sec" type="button" id="rgCancel">Annuler</button></div></form>`);
+  const hint = () => { $('rgHint').textContent = neg ? 'Les jours sont retirés du compteur à cette date.' : 'Les jours sont ajoutés au compteur à cette date.'; };
+  $('rgSgn').onclick = () => { neg = !neg; $('rgSgn').classList.toggle('isneg', neg); $('rgSgn').setAttribute('aria-pressed', neg); $('rgAmt').classList.toggle('neg', neg); hint(); };
+  hint();
+  $('rgCancel').onclick = closeSheet;
+  if (r) $('rgDel').onclick = () => { const i = state.leaveRules.indexOf(r); state.leaveRules.splice(i, 1); save(); closeSheet(); render();
+    toast('Régularisation supprimée', () => { state.leaveRules.splice(i, 0, r); save(); render(); }); };
+  $('rgForm').onsubmit = ev => {
+    ev.preventDefault();
+    const err = m => void ($('rgErr').textContent = m), a = parseDays($('rgAmt').value), date = $('rgDate').value;
+    if (a === null || Number.isNaN(a) || a === 0) return err('Indiquez un nombre de jours (ex. : 2,50).');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err('Indiquez la date.');
+    const data = {typeId: $('rgType').value, kind: 'ponctuel', amount: (neg ? -1 : 1) * Math.abs(a), date, label: $('rgLab').value.trim()};
+    if (r) Object.assign(r, data); else state.leaveRules.push({id: uid(), ...data});
+    save(); closeSheet(); render(); toast(r ? 'Régularisation modifiée' : 'Régularisation enregistrée');
+  };
+}
+$('addReg').onclick = () => editReg(null);
 function seedLeaveTypes() {
   const cp = {id: uid(), name: 'Congés payés', color: '#5b8def', counted: true};
   const rtt = {id: uid() + 'r', name: 'RTT', color: '#3fa37a', counted: true};
@@ -2613,7 +2659,7 @@ function editLvRule(id) {
   if (!counted.length) { dayMode = 'conges'; render(); return toast('Créez d’abord un type de congé avec suivi de solde'); }
   const kind = r ? r.kind : 'mensuel', fa = v => v || v === 0 ? Number(v).toFixed(2).replace('.', ',') : '';
   const y0 = new Date().getFullYear(), opt = (sel, cur) => counted.map(t => `<option value="${esc(t.id)}" ${cur === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
-  const KINDS = [['mensuel', 'Crédit mensuel'], ['annuel', 'Crédit annuel'], ['ponctuel', 'Crédit ponctuel'],
+  const KINDS = [['mensuel', 'Crédit mensuel'], ['annuel', 'Crédit annuel'],
     ['transfert', 'Transfert annuel'], ['expire', 'Expiration des jours non pris']];
   openSheet(`<h3>${r ? 'Modifier la règle' : 'Nouvelle règle'}</h3><form id="lrForm" novalidate>
     <label class="f" for="lrKind">Règle</label>
@@ -2655,7 +2701,7 @@ function editLvRule(id) {
         <div><label class="f" for="lrYt">Dernière année (facultatif)</label><input inputmode="numeric" id="lrYt" value="${r && r.toY && r.kind !== 'expire' ? r.toY : ''}" placeholder="Aucune"></div></div></div>
     <div id="lrD"><label class="f" for="lrDate">Date</label><input type="date" id="lrDate" value="${esc(r && r.date && r.kind === 'ponctuel' ? r.date : localToday())}"></div>
     <div id="lrE"><label class="f" for="lrTo">Dernier mois (facultatif)</label><input type="month" id="lrTo" value="${esc(r && r.to ? r.to : '')}"></div>
-    <label class="f" for="lrLab">Libellé (facultatif)</label><input type="text" id="lrLab" maxlength="40" value="${esc(r ? r.label || '' : '')}" placeholder="Ex. : Solde de départ">
+    <label class="f" for="lrLab">Libellé (facultatif)</label><input type="text" id="lrLab" maxlength="40" value="${esc(r ? r.label || '' : '')}" placeholder="Ex. : Acquisition des CP">
     <p class="err" id="lrErr"></p>
     <div class="stack"><button class="btn" type="submit">Enregistrer</button>
     ${r ? '<button class="btn danger" type="button" id="lrDel">Supprimer la règle</button>' : ''}
@@ -2753,7 +2799,7 @@ function lvMoves(tid) {
     <div class="stack"><button class="btn sec" type="button" id="mvClose">Fermer</button></div>`);
   $('mvClose').onclick = closeSheet;
   const lab = x => x.lab ? x.lab : !x.ref.kind ? (x.ref.note || (x.ref.typeId === 'std' ? 'Congé standard' : 'Congé'))
-    : x.ref.kind === 'expire' ? 'Expiration' : (x.ref.label || {mensuel: 'Crédit mensuel', annuel: 'Crédit annuel', ponctuel: 'Crédit ponctuel'}[x.ref.kind]);
+    : x.ref.kind === 'expire' ? 'Expiration' : (x.ref.label || {mensuel: 'Crédit mensuel', annuel: 'Crédit annuel', ponctuel: 'Régularisation'}[x.ref.kind]);
   // couleur selon l'action : crédit / transfert reçu en vert, congé décompté en encre, expiration en rouge, transfert sortant en gris
   const col = x => x.ref.kind === 'expire' ? 'var(--acc)' : x.ref.kind === 'transfert' && x.amt < 0 ? 'var(--mut)' : x.amt < 0 ? 'var(--ink)' : 'var(--epa)';
   const when = x => !x.ref.kind
