@@ -89,7 +89,7 @@ input[type=text],input[inputmode]{width:100%;min-height:48px;font:16px Inter,san
 /* onglets */
 /* web app iOS : la barre d'état floue d'iOS 26 déborde sous l'encoche ; le titre est placé dessous et la zone reste opaque */
 /* iOS ne signale pas toujours la web app au CSS ni la hauteur de l'encoche : classe posée en JS, 59 px au minimum (Dynamic Island) */
-html.webapp header{padding-top:max(env(safe-area-inset-top,0px),40px) !important}
+html.webapp header{padding-top:max(env(safe-area-inset-top,0px),35px) !important}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);text-decoration:none;padding:6px 0;min-height:48px;border-radius:10px}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -3488,7 +3488,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 document.querySelectorAll('nav.tabs .tab').forEach(t => t.addEventListener('click', () => {
   if (t.getAttribute('href') === (location.hash || '#')) window.scrollTo({top: 0, behavior: 'smooth'});   // onglet déjà ouvert : remonte en haut
 }));
-const APP_VERSION = '30.11.2026 · 9';
+const APP_VERSION = '30.11.2026 · 10';
 { const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; document.body.appendChild(pr);
   const inset = Math.round(pr.getBoundingClientRect().height); pr.remove();
   $('appVer').textContent = 'Mon mois · version ' + APP_VERSION + (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? ' · web app' : ' · navigateur') + ' · marge ' + inset; }
