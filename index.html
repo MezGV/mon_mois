@@ -531,6 +531,7 @@ details.done{margin-top:14px}details.done summary{cursor:pointer;color:var(--mut
    <h2>Tout effacer</h2>
    <div class="card"><p class="hint" style="margin-top:0">Supprime comptes, dépenses, revenus, bilans, congés et réglages de cet appareil. Pensez à sauvegarder avant.</p>
     <div class="stack"><button class="btn danger" id="resetBtn" type="button">Tout effacer</button></div></div>
+   <p class="hint" id="appVer" style="text-align:center;margin:18px 0 4px"></p>
   </div>
  </section>
 </main>
@@ -3485,6 +3486,8 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 document.querySelectorAll('nav.tabs .tab').forEach(t => t.addEventListener('click', () => {
   if (t.getAttribute('href') === (location.hash || '#')) window.scrollTo({top: 0, behavior: 'smooth'});   // onglet déjà ouvert : remonte en haut
 }));
+const APP_VERSION = '30.11.2026 · 4';
+$('appVer').textContent = 'Mon mois · version ' + APP_VERSION + (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? ' · web app' : ' · navigateur');
 history.replaceState(null, '', '#seance');      // l'application s'ouvre toujours sur le Bilan
 try { snapshotDaily(localStorage.getItem(KEY)); } catch (e) {}   // copie du jour, prise à l'ouverture
 route(); render();
