@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eef1f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121518" media="(prefers-color-scheme: dark)">
 <title>Mon mois</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,6 +87,7 @@ input[type=text],input[inputmode]{width:100%;min-height:48px;font:16px Inter,san
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}}
 /* onglets */
+#topfill{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),2px);background:var(--bg);z-index:15;pointer-events:none}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);text-decoration:none;padding:6px 0;min-height:48px;border-radius:10px}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -407,6 +410,7 @@ details.done{margin-top:14px}details.done summary{cursor:pointer;color:var(--mut
 </style>
 </head>
 <body>
+<div id="topfill" aria-hidden="true"></div>
 <header><h1 id="title">Paramètres</h1><p id="sub">Budget, congés et données</p></header>
 <main>
  <div id="banner"></div>
@@ -2777,6 +2781,8 @@ $('dayMode').querySelectorAll('input').forEach(i => i.onchange = () => { dayMode
 let setMode = 'budget';
 // apparence : système (suit l'appareil), clair ou sombre
 function applyTheme() {
+  try { const dk = state.settings.theme === 'dark' || (state.settings.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.removeAttribute('media'); m.content = dk ? '#121518' : '#eef1f3'; }); } catch (e) {}
   const t = state.settings.theme;
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   const r = $('themeSeg').querySelector(`input[value=${t === 'light' || t === 'dark' ? t : 'system'}]`); if (r) r.checked = true;
