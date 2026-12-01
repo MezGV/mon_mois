@@ -118,17 +118,28 @@ select:focus-visible,input[type=month]:focus-visible{outline:3px solid var(--tam
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
 .cal .h{text-align:center;font-size:13px;color:var(--mut);font-weight:600;padding:2px 0}
 .day{position:relative;min-height:46px;border-radius:10px;border:1px solid transparent;font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
-.day small{font-size:11px;font-weight:500;color:var(--mut);line-height:1}
+.day small{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:9px;font-weight:500;color:var(--mut);line-height:9px}
 .st-site{background:light-dark(#dfe8ff,#1f2b4a)}.st-maison{background:var(--soft)}
 .st-tt{background:repeating-linear-gradient(135deg,light-dark(#dfe8ff,#1f2b4a) 0 5px,var(--card) 5px 10px)}
 .legend i.st-tt{background:repeating-linear-gradient(135deg,light-dark(#c9d8ff,#2b3c66) 0 3px,var(--card) 3px 6px)}
 .day{isolation:isolate}
 :root{--c-cg:light-dark(#dcd2fb,#382b66);--c-ce:light-dark(#fccbe0,#5c2343)}
-.cal.cgm .day.lvhalf::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;
+.cal .day.lvhalf::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;
  background:linear-gradient(to bottom right,var(--ca) calc(50% - 1.5px),var(--card) calc(50% - 1.5px) calc(50% + 1.5px),var(--cp) calc(50% + 1.5px))}
-.cal.cgm .day.lvam::before{background:linear-gradient(to top right,var(--ca) calc(50% - 1.5px),var(--card) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.cal .day.lvam::before{background:linear-gradient(to top right,var(--ca) calc(50% - 1.5px),var(--card) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
 .st-vm{background:light-dark(#dcd2fb,#382b66)}.st-ve{background:light-dark(#fccbe0,#5c2343)}
 .day.ovr{border-color:var(--ink);border-style:dashed}.day.today{box-shadow:inset 0 0 0 2px var(--tam)}
+:root{--voy:#d6457f;--dpc:#2f9e80}
+.day.voy{box-shadow:inset 0 0 0 2.5px var(--voy)}.day.voy.today{box-shadow:inset 0 0 0 2px var(--tam),inset 0 0 0 4.5px var(--voy)}
+.cal:not(.cgm) .day .lv{display:none}
+.day .ml{display:none;position:absolute;left:4px;right:4px;bottom:3px;height:7px;grid-template-columns:1fr 1fr;gap:2px}
+.cal:not(.cgm) .day .ml{display:grid}
+.cal .day{padding:0}
+.day .ml i,.lvleg i[class^=m-]{border-radius:3px;background:var(--mc)}
+.m-cant,.m-mais{--mc:transparent}.m-voy{--mc:var(--voy)}.m-dp{--mc:var(--dpc)}.m-none{--mc:transparent}
+.lvleg i[class^=m-]{width:16px;height:6px}
+.calc i.sw{display:inline-block;width:18px;height:12px;border-radius:4px;vertical-align:-1px}
+.legend i.voysw{background:var(--soft);box-shadow:inset 0 0 0 2px var(--voy)}
 .day:focus-visible{outline:3px solid var(--tam);outline-offset:1px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:14px;color:var(--mut)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
@@ -190,7 +201,7 @@ h2{font-size:17px;margin:16px 4px 6px}
 input[type=text],input[inputmode],select,input[type=month],input[type=date]{min-height:44px}
 .fl{padding:2px 0;grid-template-columns:minmax(0,1fr) minmax(0,130px)}.fl input{min-height:38px}.fl span{font-size:14px}.fl span small{font-size:12px}
 .tr{padding:8px 14px;gap:8px}.tr small{font-size:12px}
-.day{min-height:40px;font-size:14px;border-radius:8px}.cal{gap:3px;margin-top:10px}
+.day{min-height:44px;font-size:14px;border-radius:8px}.cal{gap:3px;margin-top:10px}
 .legend{font-size:13px;gap:4px 12px;margin-top:8px}
 .hint{font-size:13px}.note{padding:10px 12px;font-size:14px}
 .grp{margin:12px 6px 4px;font-size:13px}
@@ -248,6 +259,7 @@ main .monthnav h3{cursor:pointer}main .monthnav h3::after{content:" ▾";font-si
 .swatches label:has(input:checked){border-color:var(--card);box-shadow:0 0 0 2px var(--ink)}
 .swatches input[type=radio]{position:absolute;opacity:0;inset:0;cursor:pointer}
 .swatches label.other{background:conic-gradient(#f4b9b2,#f6d2a8,#efe0a2,#bfe3b4,#b0dde3,#bccdf7,#d2c7f5,#f2bfd2,#f4b9b2)}
+.swatches.full label:not(.other){background:var(--c)}
 .swatches label.other input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .swatches label:focus-within{outline:3px solid var(--tam);outline-offset:2px}
 .row.off .v{opacity:.45}
@@ -385,7 +397,7 @@ details.done{margin-top:14px}details.done summary{cursor:pointer;color:var(--mut
 .suffix.jours::after{content:"j"}
 #balSeg label{font-size:14px;white-space:nowrap;padding:10px 2px;letter-spacing:-.1px}#balSeg .dd{font-size:9px;margin-left:3px;vertical-align:1px;color:var(--mut)}
 #dayMode{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}#setMode{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px}
-.st-ce{background:light-dark(#fccbe0,#5c2343)}.st-dp{background:light-dark(#d5efe6,#183b32)}
+.st-ce{background:light-dark(#fccbe0,#5c2343)}.st-dp{background:color-mix(in srgb,var(--dpc) 22%,var(--card))}
 /* feuilles de saisie compactes (téléphone) */
 #sheet{padding:14px 14px 0}
 #sheet h3{font-size:19px}
@@ -439,16 +451,11 @@ details.done{margin-top:14px}details.done summary{cursor:pointer;color:var(--mut
   <p class="err" id="mealWarn"></p>
   <h2>Repas du mois</h2>
   <div class="card" id="mealCount"></div>
-  <h2>Congés du mois</h2>
-  <div id="lvMeals"></div>
-  <h2>Déplacements professionnels</h2>
-  <div id="tripList"></div>
-  <div class="stack"><button class="btn sec" id="addTrip" type="button">Ajouter un déplacement</button></div>
-  <h2>Autres périodes à l’extérieur</h2>
+  <h2>Voyages et déplacements</h2>
   <div id="outList"></div>
-  <div class="stack"><button class="btn sec" id="addOut" type="button">Ajouter une période (week-end…)</button></div>
+  <div class="stack"><button class="btn sec" id="addOut" type="button">Ajouter un voyage ou un déplacement</button></div>
   <div id="oldVac"><h2>Anciennes vacances</h2><div id="vacList"></div>
-   <p class="hint">Périodes créées avant le planning des congés. Les repas à l’extérieur se règlent désormais dans chaque congé.</p></div>
+   <p class="hint">Périodes créées avant le planning des congés. Les repas en voyage se saisissent désormais dans Planning › Repas › Voyages.</p></div>
   <button class="linkbtn" id="goMealSet" type="button">Tarifs, comptes et télétravail : Paramètres ›</button>
   </div>
   <div id="dmConges">
@@ -584,7 +591,7 @@ function ensureFoodCat(st) {
 const foodCatId = () => (state.categories.find(c => c.fixed === 'food') || {}).id;
 function defLeaveCfg() { return {cascade: [], fallback: null, halfLunch: 'maison', basis: 'absence'}; }
 let lvCache = null, mealIdx = null;                // calcul des soldes de congés, refait après chaque modification
-function defSettings() { return {backupDays: 7, backupAfterBilan: true, theme: 'system', salaryAccountId: null, tt: [], cantine: 0, maison: 0, vacances: 0, deplacement: 0, cantineAccountId: null, maisonAccountId: null, vacancesAccountId: null, deplacementAccountId: null}; }
+function defSettings() { return {voyColor: '#d6457f', dpColor: '#2f9e80', backupDays: 7, backupAfterBilan: true, theme: 'system', salaryAccountId: null, tt: [], cantine: 0, maison: 0, vacances: 0, deplacement: 0, cantineAccountId: null, maisonAccountId: null, vacancesAccountId: null, deplacementAccountId: null}; }
 
 const mIdx = ym => { const [y, m] = ym.split('-').map(Number); return y * 12 + m - 1; };
 const mStr = i => Math.floor(i / 12) + '-' + String(i % 12 + 1).padStart(2, '0');
@@ -607,6 +614,10 @@ function normalize(d) {
   s.leaveCfg = Object.assign(defLeaveCfg(), d.leaveCfg || {});
   if (!Array.isArray(s.leaveCfg.cascade)) s.leaveCfg.cascade = [];
   ['leaveTypes', 'leaves', 'leaveRules', 'trips', 'outs'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  // voyages (state.outs) : objets indépendants des congés ; premier repas (midi/soir) le premier jour, dernier repas le dernier jour
+  s.leaves.forEach(l => { (l.ext || []).forEach(p => s.outs.push(Object.assign({note: ''}, p))); delete l.ext; });
+  [...s.outs, ...s.trips].forEach(p => { if (!p.id) p.id = uid(); if (!p.startMeal) p.startMeal = p.lunch === false ? 'soir' : 'midi';
+    if (!p.endMeal) p.endMeal = p.dinner === false ? 'midi' : 'soir'; delete p.lunch; delete p.dinner; });
   ensureFoodCat(s);
   s.leaveRules.forEach(r => { if (r.kind === 'expire' && r.periodic === undefined && r.date) {   // ancien format : dates complètes
     const c = r.close || r.date; Object.assign(r, {periodic: true, closeMD: c.slice(5), dateMD: r.date.slice(5), fromY: +r.date.slice(0, 4), toY: r.to ? +r.to.slice(0, 4) : null});
@@ -1755,53 +1766,60 @@ function leaveBlock(l) {
   n = 0; while (n++ < 10 && !isWorkDay(addDays(b, 1))) b = addDays(b, 1);
   return [a, b];
 }
-function mealIndex() {              // jour → période à l'extérieur pendant un congé, jour → déplacement
+function mealIndex() {              // jour → voyage, jour → déplacement, jour → congé (bloc week-ends compris)
   if (mealIdx) return mealIdx;
-  const ext = {}, trip = {}, block = {}, out = {};
+  const voy = {}, trip = {}, block = {};
   const fill = (map, from, to, p) => { for (let k = from; k <= to; k = addDays(k, 1)) map[k] = p; };
-  state.leaves.forEach(l => { if (!l.from || !l.to) return; const [a, b] = leaveBlock(l); fill(block, a, b, l);
-    (l.ext || []).forEach(p => { if (p.from && p.to && p.from <= p.to) fill(ext, p.from, p.to, p); }); });   // forfait sur tous les jours de la période, travaillés compris
-  state.outs.forEach(p => { if (p.from && p.to && p.from <= p.to) { fill(ext, p.from, p.to, p); fill(out, p.from, p.to, p); } });   // week-end…
+  state.leaves.forEach(l => { if (!l.from || !l.to) return; const [a, b] = leaveBlock(l); fill(block, a, b, l); });
+  state.outs.forEach(p => { if (p.from && p.to && p.from <= p.to) fill(voy, p.from, p.to, p); });
   state.trips.forEach(p => { if (p.from && p.to && p.from <= p.to) fill(trip, p.from, p.to, p); });
-  return (mealIdx = {ext, trip, block, out});
+  return (mealIdx = {voy, trip, block, out: voy});
 }
-function dayStatus(y, m, d) {
-  const key = dKey(y, m, d), v = vacationOn(key);
-  if (v) return v.type === 'ext' ? 've' : 'vm';            // anciennes vacances
-  const mi = mealIndex();
-  if (mi.trip[key]) return 'dp';
-  if (mi.ext[key]) return 'ce';
-  const base = state.dayOverrides[key] || defaultStatus(y, m, d), lv = leaveDay(key);
+// repas compris dans un voyage ou un déplacement : tous, sauf le midi du premier jour (départ le soir) et le soir du dernier (retour après le midi)
+const inSlot = (p, key, ml) => !!p && !(ml === 'L' && key === p.from && p.startMeal === 'soir') && !(ml === 'D' && key === p.to && p.endMeal === 'midi');
+const periodMeals = p => { let n = 0; for (let k = p.from; k <= p.to; k = addDays(k, 1)) n += inSlot(p, k, 'L') + inSlot(p, k, 'D'); return n; };
+function baseStatus(y, m, d) {          // type de jour hors déplacement
+  const key = dKey(y, m, d), base = state.dayOverrides[key] || defaultStatus(y, m, d), lv = leaveDay(key);
   // jour ouvré posé en congé : repas à la maison (sauf demi-journée sur site avec déjeuner à la cantine)
   if (lv && (base === 'maison' || (lv.am && lv.pm) || state.leaveCfg.halfLunch !== 'cantine')) return 'cg';
   return base === 'maison' && isWorkDay(key) ? 'tt' : base;     // jour ouvré à la maison = télétravail
 }
+function dayMeals(y, m, d) {            // [midi, soir] : {c: cant | mais | voy | dp | none, f: forfait}
+  const key = dKey(y, m, d), v = vacationOn(key), mi = mealIndex();
+  if (v) { const c = v.type === 'ext' ? 'voy' : 'mais', f = v.type === 'ext' ? v.forfait || 0 : 0;
+    return [v.lunch !== false ? {c, f} : {c: 'none'}, v.dinner !== false ? {c, f} : {c: 'none'}]; }
+  const b = baseStatus(y, m, d), t = mi.trip[key], o = mi.voy[key];
+  return ['L', 'D'].map(ml => inSlot(t, key, ml) ? {c: 'dp', f: t.forfait || 0} : inSlot(o, key, ml) ? {c: 'voy', f: o.forfait || 0}
+    : {c: ml === 'L' && b === 'site' ? 'cant' : 'mais'});
+}
+function dayStatus(y, m, d) {
+  const key = dKey(y, m, d), v = vacationOn(key);
+  if (v) return v.type === 'ext' ? 've' : 'vm';            // anciennes vacances
+  if (mealIndex().trip[key]) return 'dp';
+  return baseStatus(y, m, d);
+}
 function mealStats(i) {
   const y = Math.floor(i / 12), m = i % 12, n = new Date(y, m + 1, 0).getDate(), s = state.settings;
-  const r = {site: 0, maison: 0, tt: 0, cg: 0, ce: 0, dp: 0, vm: 0, ve: 0, vmMeals: 0, veMeals: 0, ceMeals: 0, dpMeals: 0, dpAmt: 0,
-    cantine: 0, maisonMeals: 0, maisonAmt: 0, vacAmt: 0}, mi = mealIndex();
+  const r = {site: 0, maison: 0, tt: 0, cg: 0, dp: 0, vm: 0, ve: 0, voy: 0, cantN: 0, maisonMeals: 0, voyMeals: 0, dpMeals: 0,
+    cantine: 0, maisonAmt: 0, vacAmt: 0, dpAmt: 0};
   for (let d = 1; d <= n; d++) {
-    const st = dayStatus(y, m, d), key = dKey(y, m, d); r[st]++;
-    if (st === 'vm' || st === 've') {
-      const v = vacationOn(key), k = vacMeals(v);
-      if (st === 'vm') r.vmMeals += k; else { r.veMeals += k; r.vacAmt += k * (v.forfait || 0); }
-    } else if (st === 'ce') { const p = mi.ext[key], k = vacMeals(p); r.ceMeals += k; r.vacAmt += k * (p.forfait || 0); }
-    else if (st === 'dp') { const p = mi.trip[key], k = vacMeals(p); r.dpMeals += k; r.dpAmt += k * (p.forfait || 0); }
+    const st = dayStatus(y, m, d), ms = dayMeals(y, m, d); r[st] = (r[st] || 0) + 1;
+    if (ms.some(x => x.c === 'voy')) r.voy++;
+    ms.forEach(x => { if (x.c === 'cant') r.cantN++; else if (x.c === 'mais') r.maisonMeals++;
+      else if (x.c === 'voy') { r.voyMeals++; r.vacAmt += x.f; } else if (x.c === 'dp') { r.dpMeals++; r.dpAmt += x.f; } });
   }
-  r.dpAmt = Math.round(r.dpAmt * 100) / 100;
-  r.cantine = r.site * (s.cantine || 0);
-  r.maisonMeals = r.site + 2 * (r.maison + r.tt + r.cg) + r.vmMeals;
-  r.maisonAmt = r.maisonMeals * (s.maison || 0);
-  r.vacAmt = Math.round(r.vacAmt * 100) / 100;
+  r.cantine = Math.round(r.cantN * (s.cantine || 0) * 100) / 100;
+  r.maisonAmt = Math.round(r.maisonMeals * (s.maison || 0) * 100) / 100;
+  r.vacAmt = Math.round(r.vacAmt * 100) / 100; r.dpAmt = Math.round(r.dpAmt * 100) / 100;
   return r;
 }
 function mealLines(i) {
   const r = mealStats(i), s = state.settings;
   const ok = id => id && state.accounts.some(a => a.id === id && a.role === 'depenses') ? id : null;
   return [
-    {label: 'Cantine', detail: r.site + ' jour' + (r.site > 1 ? 's' : '') + ' sur site', amount: r.cantine, accountId: ok(s.cantineAccountId)},
+    {label: 'Cantine', detail: r.cantN + ' déjeuner' + (r.cantN > 1 ? 's' : ''), amount: r.cantine, accountId: ok(s.cantineAccountId)},
     {label: 'Repas à la maison', detail: r.maisonMeals + ' repas', amount: r.maisonAmt, accountId: ok(s.maisonAccountId)},
-    {label: 'Repas à l’extérieur (forfait)', detail: (r.veMeals + r.ceMeals) + ' repas', amount: r.vacAmt, accountId: ok(s.vacancesAccountId)},
+    {label: 'Repas en voyage (forfait)', detail: r.voyMeals + ' repas', amount: r.vacAmt, accountId: ok(s.vacancesAccountId)},
     {label: 'Repas en déplacement', detail: r.dpMeals + ' repas', amount: r.dpAmt, accountId: ok(s.deplacementAccountId)}
   ].filter(l => l.amount > 0);
 }
@@ -1817,13 +1835,15 @@ function renderDays() {
     const ovr = !!state.dayOverrides[key] && !vacationOn(key), lv = leaveDay(key);
     const half = x => x ? `<i class="${x.ov ? 'ov' : ''}" style="--c:${x.t ? lvColor(x.t) : 'var(--acc)'}"></i>` : '<i></i>';
     // la case prend la couleur du type de jour (Congé / Voyage), jamais celle du compteur débité
-    const full = !!(lv && lv.am && lv.pm), dc = st === 'ce' || st === 've' ? 'var(--c-ce)' : 'var(--c-cg)', tn = x => x ? dc : 'transparent';
-    // affichage Congés : une demi-journée garde la couleur du jour travaillé (site, télétravail…) sur l'autre moitié
-    let shown = st;
-    if (dayMode === 'conges' && lv && !full && ['cg', 'ce', 'vm', 've'].includes(st)) { const b = state.dayOverrides[key] || defaultStatus(y, m, d); shown = b === 'maison' && isWorkDay(key) ? 'tt' : b; }
+    const full = !!(lv && lv.am && lv.pm), tn = x => x ? 'var(--c-cg)' : 'transparent';
+    // voyage : la case garde son type de jour (congé, repos, travail) et reçoit un cadre rose ; un tiret par repas (affichage Repas)
+    const ms = dayMeals(y, m, d), voy = ms.some(x => x.c === 'voy'), work = () => { const b = state.dayOverrides[key] || defaultStatus(y, m, d); return b === 'maison' && isWorkDay(key) ? 'tt' : b; };
+    let shown = st === 've' ? 'maison' : st;
+    // demi-journée : l'autre moitié garde la couleur du jour travaillé (site, télétravail…)
+    if (lv && !full && ['cg', 'vm'].includes(st)) shown = work();
     const lvTxt = lv ? ', congé ' + (lv.am && lv.pm ? 'journée' : lv.am ? 'matin' : 'après-midi') : '';
     cells += `<button class="day st-${shown}${lv ? (full ? ' lvfull' : ' lvhalf' + (lv.am && !lv.pm ? ' lvam' : '')) : ''}${ovr ? ' ovr' : ''}${key === todayKey ? ' today' : ''}" type="button" data-d="${d}"${lv ? ` style="--ca:${tn(lv.am)};--cp:${tn(lv.pm)}"` : ''}
-      aria-label="${d} : ${STATUS[st]}${hol ? ', ' + hol : ''}${lvTxt}">${d}${hol ? '<small>férié</small>' : ''}${lv ? `<span class="lv">${half(lv.am)}${half(lv.pm)}</span>` : ''}</button>`;
+      aria-label="${d} : ${STATUS[st]}${hol ? ', ' + hol : ''}${lvTxt}${voy ? ', voyage' : ''}">${d}${hol ? '<small>férié</small>' : ''}${lv ? `<span class="lv">${half(lv.am)}${half(lv.pm)}</span>` : ''}<span class="ml"><i class="m-${ms[0].c}"></i><i class="m-${ms[1].c}"></i></span></button>`;
   }
   const r = mealStats(i), cg = dayMode === 'conges';
   $('dayMode').querySelector(`input[value=${dayMode}]`).checked = true;
@@ -1835,65 +1855,58 @@ function renderDays() {
     <div class="cal${cg ? ' cgm' : ''}">${cells}</div>
     <div class="lgd">
       <div class="lgg"><b>Travail</b><div class="legend"><span><i class="st-site"></i>Sur site ${r.site}</span><span><i class="st-tt"></i>Télétravail ${r.tt}</span><span><i class="st-dp"></i>Déplacement ${r.dp}</span></div></div>
-      <div class="lgg"><b>Congés</b><div class="legend"><span><i class="st-cg"></i>Congé ${r.cg}</span><span><i class="st-ce"></i>Voyage ${r.ce}</span><span><i class="st-maison"></i>Repos ${r.maison}</span>
+      <div class="lgg"><b>Congés</b><div class="legend"><span><i class="st-cg"></i>Congé ${r.cg}</span><span><i class="st-maison"></i>Repos ${r.maison}</span>
         ${r.vm ? `<span><i class="st-vm"></i>Vacances maison ${r.vm}</span>` : ''}${r.ve ? `<span><i class="st-ve"></i>Vacances extérieur ${r.ve}</span>` : ''}</div></div>
-      ${state.leaveTypes.length ? `<div class="lgg"><b>Compteurs de congés</b><div class="lvleg">${state.leaveTypes.map(t => `<span><i style="background:${lvColor(t.id)}"></i>${esc(t.name)}</span>`).join('')}</div></div>` : ''}
+      ${!cg ? `<div class="lgg"><b>Repas</b><div class="lvleg"><span><i class="m-voy"></i>Voyage ${r.voyMeals}</span><span><i class="m-dp"></i>Déplacement ${r.dpMeals}</span></div></div>` : ''}
+      ${cg && state.leaveTypes.length ? `<div class="lgg"><b>Compteurs de congés</b><div class="lvleg">${state.leaveTypes.map(t => `<span><i style="background:${lvColor(t.id)}"></i>${esc(t.name)}</span>`).join('')}</div></div>` : ''}
     </div>
     <p class="hint">${cg ? 'Touchez un jour pour poser ou modifier un congé. Demi-journée : triangle en bas à gauche = matin, en bas à droite = après-midi. Barre du bas : compteur débité, hachurée si le solde est insuffisant.'
-      : 'Touchez un jour ouvré pour basculer entre sur site et télétravail, ou pour régler les repas d’un congé ou d’un déplacement. Les jours modifiés sont entourés de pointillés.'}</p>`;
+      : 'Tirets du bas : repas en voyage ou en déplacement, le midi à gauche et le soir à droite. Touchez un jour pour ajouter un voyage ou un déplacement, ou pour le passer en sur site ou télétravail. Pointillés : jour modifié.'}</p>`;
   $('dPrev').onclick = () => { viewMonth--; render(); };
   $('dNext').onclick = () => { viewMonth++; render(); };
   $('calCard').querySelectorAll('.day').forEach(b => b.onclick = () => {
     const key = dKey(y, m, Number(b.dataset.d)), l = leaveOn(key);
     if (cg) return editLeave(l ? l.id : null, key);
     const mi = mealIndex();
-    if (mi.trip[key]) return editPeriod('trip', null, mi.trip[key]);
-    if (mi.out[key]) return editPeriod('out', null, mi.out[key]);
-    if (mi.block[key] && !vacationOn(key)) return leaveMeals(mi.block[key].id);
-    toggleDay(y, m, Number(b.dataset.d));
+    if (vacationOn(key)) return toast('Ce jour fait partie d’une ancienne période de vacances');
+    if (mi.trip[key]) return editPeriod('trip', null, mi.trip[key], null, key);
+    if (mi.voy[key]) return editPeriod('out', null, mi.voy[key], null, key);
+    if (mi.block[key]) { const [a, c] = leaveBlock(mi.block[key]); return editPeriod('out', null, null, {from: a, to: c}, key); }
+    editPeriod(isWorkDay(key) ? 'trip' : 'out', null, null, {from: key, to: key}, key);
   });
   renderLeaves();
 
   const s = state.settings, total = r.cantine + r.maisonAmt + r.vacAmt + r.dpAmt;
   $('mealCount').innerHTML = `<div class="calc">
-    <div><span>Cantine : ${r.site} × ${eur.format(s.cantine || 0)}</span><span>${eur.format(r.cantine)}</span></div>
+    <div><span>Cantine : ${r.cantN} × ${eur.format(s.cantine || 0)}</span><span>${eur.format(r.cantine)}</span></div>
     <div><span>Maison : ${r.maisonMeals} repas × ${eur.format(s.maison || 0)}</span><span>${eur.format(r.maisonAmt)}</span></div>
     <div><span class="mut">dont ${r.cg} jour${r.cg > 1 ? 's' : ''} de congé à la maison</span><span></span></div>
-    <div><span>À l’extérieur (forfait) : ${r.ceMeals + r.veMeals} repas</span><span>${eur.format(r.vacAmt)}</span></div>
+    <div><span>Voyages (forfait) : ${r.voyMeals} repas</span><span>${eur.format(r.vacAmt)}</span></div>
     <div><span>Déplacements : ${r.dpMeals} repas</span><span>${eur.format(r.dpAmt)}</span></div>
     <div class="tot"><span>Total repas</span><span>${eur.format(total)}</span></div></div>`;
 
   const miss = [];
-  if (!s.cantine && r.site) miss.push('le prix de la cantine');
+  if (!s.cantine && r.cantN) miss.push('le prix de la cantine');
   if (!s.maison && r.maisonMeals) miss.push('le prix d’un repas à la maison');
   if (mealLines(i).some(l => !l.accountId)) miss.push('un compte pour chaque type de repas');
   $('mealWarn').textContent = miss.length ? 'À compléter dans Paramètres › Budget › Repas : ' + miss.join(' et ') + '. Sans compte, le montant n’est pas compté dans les dépenses.' : '';
 
   const mFrom = dKey(y, m, 1), mTo = dKey(y, m, n), mi = mealIndex();
-  const lvm = state.leaves.filter(l => { if (!l.from || !l.to) return false; const [a, b] = leaveBlock(l); return a <= mTo && b >= mFrom; })
-    .sort((a, b) => a.from.localeCompare(b.from));
-  const extTxt = p => `${fdm(p.from)} → ${fdm(p.to)} · ${eur.format(p.forfait || 0)}/repas · ${vacMeals(p) === 2 ? 'midi et soir' : vacMeals(p) === 0 ? 'aucun repas' : p.lunch !== false ? 'midi' : 'soir'}`;
-  $('lvMeals').innerHTML = lvm.length ? '<div class="list">' + lvm.map(l => { const ext = l.ext || [];
-    return `<button class="row" type="button" data-id="${esc(l.id)}"><span class="dot" style="background:${ext.length ? '#d6457f' : '#7a5ce0'}"></span>
-      <span class="t"><b>${esc(lvRange(l))}</b><span>${ext.length ? 'À l’extérieur : ' + ext.map(p => esc(extTxt(p))).join(' ; ') + '. Le reste à la maison.' : 'Repas à la maison'}</span></span>
-      <span class="chev"></span></button>`; }).join('') + '</div>'
-    : '<p class="empty">Aucun congé ce mois-ci. Les congés se posent dans l’affichage Congés.</p>';
-  $('lvMeals').querySelectorAll('.row').forEach(b => b.onclick = () => leaveMeals(b.dataset.id));
-  const tps = state.trips.filter(p => p.from <= mTo && p.to >= mFrom).sort((a, b) => a.from.localeCompare(b.from));
-  $('tripList').innerHTML = tps.length ? '<div class="list">' + tps.map(p => `<button class="row" type="button" data-id="${esc(p.id)}">
-      <span class="dot" style="background:#2f9e80"></span><span class="t"><b>${esc(p.note || 'Déplacement')}</b><span>${esc(extTxt(p))}</span></span><span class="chev"></span></button>`).join('') + '</div>'
-    : '<p class="empty">Aucun déplacement ce mois-ci (mission, formation…). Le forfait déplacement s’applique à chaque jour de la période, travaillé ou non.</p>';
-  $('tripList').querySelectorAll('.row').forEach(b => b.onclick = () => editPeriod('trip', null, state.trips.find(x => x.id === b.dataset.id)));
-  const ous = state.outs.filter(p => p.from <= mTo && p.to >= mFrom).sort((a, b) => a.from.localeCompare(b.from));
-  $('outList').innerHTML = ous.length ? '<div class="list">' + ous.map(p => `<button class="row" type="button" data-id="${esc(p.id)}">
-      <span class="dot" style="background:#d6457f"></span><span class="t"><b>${esc(p.note || 'À l’extérieur')}</b><span>${esc(extTxt(p))}</span></span><span class="chev"></span></button>`).join('') + '</div>'
-    : '<p class="empty">Aucune ce mois-ci. Pour un week-end ou quelques jours hors congé passés à l’extérieur : le forfait s’applique à chaque jour.</p>';
-  $('outList').querySelectorAll('.row').forEach(b => b.onclick = () => editPeriod('out', null, state.outs.find(x => x.id === b.dataset.id)));
+  const mT = (p, k) => p[k] === 'soir' ? 'soir' : 'midi';
+  const extTxt = p => `${fdm(p.from)} ${mT(p, 'startMeal')} → ${fdm(p.to)} ${mT(p, 'endMeal')} · ${periodMeals(p)} repas × ${eur.format(p.forfait || 0)}`;
+  const vds = [...state.outs.map(p => ['out', p]), ...state.trips.map(p => ['trip', p])].filter(([, p]) => p.from <= mTo && p.to >= mFrom)
+    .sort((a, b) => a[1].from.localeCompare(b[1].from));
+  $('outList').innerHTML = vds.length ? '<div class="list">' + vds.map(([k, p]) => `<button class="row" type="button" data-k="${k}" data-id="${esc(p.id)}">
+      <span class="dot" style="background:var(${k === 'out' ? '--voy' : '--dpc'})"></span><span class="t"><b>${esc(p.note || (k === 'out' ? 'Voyage' : 'Déplacement'))}</b>
+      <span>${k === 'out' ? 'Voyage' : 'Déplacement'} · ${esc(extTxt(p))}</span></span><span class="chev"></span></button>`).join('') + '</div>'
+    : '<p class="empty">Aucun voyage ni déplacement ce mois-ci. Leurs repas sont comptés au forfait, à la place de la cantine ou de la maison.</p>';
+  $('outList').querySelectorAll('.row').forEach(b => b.onclick = () => { const k = b.dataset.k;
+    editPeriod(k, null, (k === 'out' ? state.outs : state.trips).find(x => x.id === b.dataset.id)); });
   $('oldVac').hidden = !state.vacations.length;
   const vs = [...state.vacations].sort((a, b) => a.from.localeCompare(b.from));
   const fd = k => new Date(k + 'T12:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'});
   $('vacList').innerHTML = vs.length ? '<div class="list">' + vs.map(v => `<button class="row" type="button" data-id="${esc(v.id)}">
-      <span class="dot" style="background:${v.type === 'ext' ? '#d6457f' : 'var(--epa)'}"></span>
+      <span class="dot" style="background:${v.type === 'ext' ? 'var(--voy)' : 'var(--epa)'}"></span>
       <span class="t"><b>${esc(fd(v.from))} → ${esc(fd(v.to))}</b><span>${v.type === 'ext' ? 'À l’extérieur · ' + eur.format(v.forfait) + ' par repas' : 'À la maison'} · ${
         vacMeals(v) === 2 ? 'midi et soir' : vacMeals(v) === 0 ? 'aucun repas compté' : (v.lunch !== false ? 'midi seul' : 'soir seul')}</span></span>
       <span class="chev"></span></button>`).join('') + '</div>' : '<p class="empty">Aucune période de vacances.</p>';
@@ -1905,11 +1918,12 @@ function renderDays() {
     <div><span>Télétravail</span><span>${esc(tt)}</span></div>
     <div><span>Cantine (par repas)</span><span>${eur.format(s.cantine || 0)}</span></div>
     <div><span>Forfait maison (par repas)</span><span>${eur.format(s.maison || 0)}</span></div>
-    <div><span>Forfait congé à l’extérieur (par repas)</span><span>${eur.format(s.vacances || 0)}</span></div>
+    <div><span>Forfait voyage (par repas)</span><span>${eur.format(s.vacances || 0)}</span></div>
     <div><span>Forfait déplacement (par repas)</span><span>${eur.format(s.deplacement || 0)}</span></div>
+    <div><span>Couleurs voyage / déplacement</span><span><i class="sw" style="background:var(--voy)"></i> <i class="sw" style="background:var(--dpc)"></i></span></div>
     <div><span>Compte cantine</span><span>${esc(accName(s.cantineAccountId))}</span></div>
     <div><span>Compte maison</span><span>${esc(accName(s.maisonAccountId))}</span></div>
-    <div><span>Compte congés à l’extérieur</span><span>${esc(accName(s.vacancesAccountId))}</span></div>
+    <div><span>Compte des repas en voyage</span><span>${esc(accName(s.vacancesAccountId))}</span></div>
     <div><span>Compte déplacements</span><span>${esc(accName(s.deplacementAccountId))}</span></div></div>
     <div class="stack"><button class="btn sec" id="editMeal" type="button">Modifier</button></div>`;
   $('editMeal').onclick = editMealSettings;
@@ -1921,6 +1935,13 @@ function toggleDay(y, m, d) {
   if (next === defaultStatus(y, m, d)) delete state.dayOverrides[key]; else state.dayOverrides[key] = next;
   save(); render();
 }
+// sélecteur de couleur en pastilles (comme pour les types de congés), couleurs réelles
+const PICK_COLORS = ['#d6457f', '#2f9e80', '#e8954a', '#5b8def', '#7a5ce0', '#3aa6b9', '#c9a227', '#e0675f', '#7cb342', '#b56cc9', '#a1887f', '#8d99a6'];
+const colPick = (n, cur) => `<div class="swatches full" role="radiogroup">${PICK_COLORS.map(c => `<label style="--c:${c}" aria-label="${c}"><input type="radio" name="${n}" value="${c}" ${cur === c ? 'checked' : ''}></label>`).join('')}
+  <label class="other" title="Autre couleur"><input type="radio" name="${n}" value="custom" ${!PICK_COLORS.includes(cur) ? 'checked' : ''}><input type="color" id="${n}Custom" value="${cur}" aria-label="Autre couleur"></label></div>`;
+const colPickWire = n => { $(n + 'Custom').oninput = () => { $('sheet').querySelector(`input[name=${n}][value=custom]`).checked = true; }; };
+const colPickSet = (n, c) => { const r = $('sheet').querySelector(`input[name=${n}][value="${c}"]`); if (r) r.checked = true; else { $(n + 'Custom').value = c; $('sheet').querySelector(`input[name=${n}][value=custom]`).checked = true; } };
+const colPickVal = n => { const r = $('sheet').querySelector(`input[name=${n}]:checked`); return !r || r.value === 'custom' ? $(n + 'Custom').value : r.value; };
 function editMealSettings() {
   const s = state.settings, deps = byRole('depenses');
   const fa = v => v ? String(v).replace('.', ',') : '';
@@ -1930,23 +1951,28 @@ function editMealSettings() {
     <div class="chips">${[1, 2, 3, 4, 5].map(d => `<label><input type="checkbox" value="${d}" ${s.tt.includes(d) ? 'checked' : ''}>${DOW[d]}</label>`).join('')}</div>
     <label class="f" for="sCan">Prix d’un repas à la cantine</label><div class="suffix"><input inputmode="decimal" id="sCan" value="${fa(s.cantine)}" placeholder="0"></div>
     <label class="f" for="sMai">Forfait par repas à la maison</label><div class="suffix"><input inputmode="decimal" id="sMai" value="${fa(s.maison)}" placeholder="4"></div>
-    <div class="two"><div><label class="f" for="sVac">Congé à l’extérieur</label><div class="suffix"><input inputmode="decimal" id="sVac" value="${fa(s.vacances)}" placeholder="12"></div></div>
+    <div class="two"><div><label class="f" for="sVac">Voyage</label><div class="suffix"><input inputmode="decimal" id="sVac" value="${fa(s.vacances)}" placeholder="12"></div></div>
       <div><label class="f" for="sDep">Déplacement</label><div class="suffix"><input inputmode="decimal" id="sDep" value="${fa(s.deplacement)}" placeholder="0"></div></div></div>
     <p class="hint">Forfaits par repas proposés par défaut pour chaque nouvelle période ; 0 si les repas en déplacement sont remboursés.</p>
+    <label class="f">Couleur des voyages</label>${colPick('cv', s.voyColor || '#d6457f')}
+    <label class="f">Couleur des déplacements</label>${colPick('cd', s.dpColor || '#2f9e80')}
+    <button class="linkbtn" id="sColRst" type="button">Couleurs d’origine</button>
     <label class="f" for="sAc1">Compte de la cantine</label>${sel('sAc1', s.cantineAccountId)}
     <label class="f" for="sAc2">Compte des repas à la maison</label>${sel('sAc2', s.maisonAccountId)}
-    <label class="f" for="sAc3">Compte des repas en congé à l’extérieur</label>${sel('sAc3', s.vacancesAccountId)}
+    <label class="f" for="sAc3">Compte des repas en voyage</label>${sel('sAc3', s.vacancesAccountId)}
     <label class="f" for="sAc4">Compte des repas en déplacement</label>${sel('sAc4', s.deplacementAccountId)}
     <p class="err" id="sErr"></p>
     <div class="stack"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" id="sCancel">Annuler</button></div></form>`);
   $('sCancel').onclick = closeSheet;
+  colPickWire('cv'); colPickWire('cd');
+  $('sColRst').onclick = () => { colPickSet('cv', '#d6457f'); colPickSet('cd', '#2f9e80'); };
   $('mealForm').onsubmit = ev => {
     ev.preventDefault();
     const c = parseAmount($('sCan').value), mm = parseAmount($('sMai').value), v = parseAmount($('sVac').value), dp = parseAmount($('sDep').value);
     if ([c, mm, v, dp].some(Number.isNaN)) return void ($('sErr').textContent = 'Un montant est invalide (ex. : 4 ou 5,20).');
     Object.assign(s, {tt: [...$('sheet').querySelectorAll('.chips input:checked')].map(x => Number(x.value)), cantine: c, maison: mm, vacances: v, deplacement: dp || 0,
       cantineAccountId: $('sAc1').value || null, maisonAccountId: $('sAc2').value || null, vacancesAccountId: $('sAc3').value || null,
-      deplacementAccountId: $('sAc4').value || null});
+      deplacementAccountId: $('sAc4').value || null, voyColor: colPickVal('cv'), dpColor: colPickVal('cd')});
     save(); closeSheet(); render(); toast('Paramètres enregistrés');
   };
 }
@@ -1995,65 +2021,79 @@ function editVac(id) {
   };
 }
 /* ---------- repas pendant un congé, déplacements ---------- */
-function leaveMeals(id) {
-  const l = state.leaves.find(x => x.id === id); if (!l) return;
-  const [a, b] = leaveBlock(l), ext = (l.ext = l.ext || []);
-  openSheet(`<h3>Repas pendant le congé</h3><p style="margin:2px 0 0;font-weight:600">${esc(lvRange(l))}</p>
-    <p class="hint">Par défaut, tous les repas sont pris à la maison. Ajoutez les périodes passées à l’extérieur : elles peuvent couvrir tout le séjour, y compris des jours travaillés, et le forfait s’applique alors à chacun de ces jours.</p>
-    <div id="lmList" style="margin-top:8px">${ext.length ? '<div class="list">' + [...ext].sort((x, y) => x.from.localeCompare(y.from)).map(p => `<button class="row" type="button" data-id="${esc(p.id)}">
-      <span class="dot" style="background:#d6457f"></span><span class="t"><b>${esc(fdm(p.from, {weekday: 'short'}))} → ${esc(fdm(p.to, {weekday: 'short'}))}</b>
-      <span>À l’extérieur · ${eur.format(p.forfait || 0)} par repas · ${vacMeals(p) === 2 ? 'midi et soir' : vacMeals(p) === 0 ? 'aucun repas compté' : p.lunch !== false ? 'midi seul' : 'soir seul'}</span></span><span class="chev"></span></button>`).join('') + '</div>'
-      : '<p class="empty">Tout le congé à la maison.</p>'}</div>
-    <div class="two" style="margin-top:8px"><button class="btn sec" id="lmAll" type="button">Tout à l’extérieur</button><button class="btn sec" id="lmAdd" type="button">Ajouter une période</button></div>
-    <div class="stack"><button class="btn sec" type="button" id="lmClose">Fermer</button></div>`);
-  $('lmClose').onclick = closeSheet;
-  $('lmAdd').onclick = () => editPeriod('ext', l, null);
-  $('lmAll').onclick = () => { l.ext = [{id: uid(), from: a, to: b, forfait: state.settings.vacances || 0, lunch: true, dinner: true}]; save(); render(); leaveMeals(id); toast('Tout le congé à l’extérieur'); };
-  $('lmList').querySelectorAll('.row').forEach(x => x.onclick = () => editPeriod('ext', l, ext.find(p => p.id === x.dataset.id)));
-}
-function editPeriod(kind, l, p) {          // kind : 'ext' (à l'extérieur pendant le congé l), 'trip' (déplacement), 'out' (week-end… hors congé)
-  const isExt = kind === 'ext', isOut = kind === 'out', s = state.settings, [a, b] = isExt ? leaveBlock(l) : ['', ''];
-  const fa = v => String(v || 0).replace('.', ','), back = () => isExt ? leaveMeals(l.id) : closeSheet();
-  const lim = '';
-  openSheet(`<h3>${isExt ? 'Période à l’extérieur' : isOut ? (p ? 'Période à l’extérieur' : 'Nouvelle période à l’extérieur') : p ? 'Déplacement professionnel' : 'Nouveau déplacement professionnel'}</h3><form id="pdForm" novalidate>
-    ${isExt ? `<p class="hint" style="margin-top:2px">Congé ${esc(lvRange(l))}.</p>` : `<label class="f" for="pdNote">${isOut ? 'Nom' : 'Motif'} (facultatif)</label><input type="text" id="pdNote" maxlength="40" value="${esc(p ? p.note || '' : '')}" placeholder="${isOut ? 'Ex. : Week-end en famille' : 'Ex. : Formation'}">`}
-    <div class="two"><div><label class="f" for="pdFrom">Du</label><input type="date" id="pdFrom" ${lim} value="${esc(p ? p.from : isExt ? a : localToday())}"></div>
-      <div><label class="f" for="pdTo">Au (inclus)</label><input type="date" id="pdTo" ${lim} value="${esc(p ? p.to : isExt ? b : localToday())}"></div></div>
-    <label class="f">Repas à compter</label>
-    <div class="chips" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <label><input type="checkbox" id="pdL" ${!p || p.lunch !== false ? 'checked' : ''}>Midi</label>
-      <label><input type="checkbox" id="pdD" ${!p || p.dinner !== false ? 'checked' : ''}>Soir</label></div>
-    <label class="f" for="pdF">Forfait par repas</label><div class="suffix"><input inputmode="decimal" id="pdF" value="${fa(p ? p.forfait : kind === 'trip' ? s.deplacement : s.vacances)}"></div>
-    <p class="hint">${isExt ? 'Le forfait s’applique à tous les jours de la période, y compris les jours travaillés pendant ou autour du congé. Décochez un repas déjà payé (demi-pension…) ou offert.'
-      : isOut ? 'Le forfait s’applique à chaque jour de la période, à la place des repas à la cantine ou à la maison. Décochez un repas offert.'
-      : 'Le forfait s’applique à chaque jour de la période, travaillé ou non (week-end, jour férié, congé). Mettez 0 si les repas sont remboursés en note de frais.'}</p>
+function editPeriod(kind, l, p, pre, day) {     // kind : 'out' (voyage) ou 'trip' (déplacement) ; pre : dates proposées ; day : jour touché
+  const s = state.settings, fa = v => String(v || 0).replace('.', ',');
+  const seg = (name, cur, a, b) => `<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="radiogroup">
+      <label><input type="radio" name="${name}" value="${a[0]}" ${cur !== b[0] ? 'checked' : ''}>${a[1]}</label>
+      <label><input type="radio" name="${name}" value="${b[0]}" ${cur === b[0] ? 'checked' : ''}>${b[1]}</label></div>`;
+  // jour ouvré touché, hors congé : réglage sur site / télétravail, appliqué tout de suite
+  const dd = day ? new Date(day + 'T12:00') : null, wk = day && isWorkDay(day) && !leaveDay(day);
+  const curDay = wk ? baseStatus(dd.getFullYear(), dd.getMonth(), dd.getDate()) : '';
+  openSheet(`<h3>${p ? 'Modifier' : day ? esc(fdm(day, {weekday: 'long', year: 'numeric'})) : 'Nouveau voyage ou déplacement'}</h3>
+    ${wk ? `<label class="f" style="margin-top:4px">Ce jour-là</label>${seg('pdW', curDay === 'tt' ? 'tt' : 'site', ['site', 'Sur site'], ['tt', 'Télétravail'])}
+      <h3 style="margin:16px 0 0;font-size:17px">${p ? (kind === 'out' ? 'Voyage' : 'Déplacement') : 'Voyage ou déplacement'}</h3>` : ''}
+    <form id="pdForm" novalidate>
+    <label class="f">Type</label>${seg('pdK', kind, ['out', 'Voyage'], ['trip', 'Déplacement'])}
+    <label class="f" for="pdNote">Nom (facultatif)</label><input type="text" id="pdNote" maxlength="40" value="${esc(p ? p.note || '' : '')}">
+    <div class="two"><div><label class="f" for="pdFrom">Départ le</label><input type="date" id="pdFrom" value="${esc(p ? p.from : pre ? pre.from : localToday())}"></div>
+      <div><label class="f" for="pdTo">Retour le</label><input type="date" id="pdTo" value="${esc(p ? p.to : pre ? pre.to : localToday())}"></div></div>
+    <label class="f">Premier repas compris, le jour du départ</label>${seg('pdS', p && p.startMeal, ['midi', 'Midi'], ['soir', 'Soir'])}
+    <label class="f">Dernier repas compris, le jour du retour</label>${seg('pdE', p ? p.endMeal : 'soir', ['midi', 'Midi'], ['soir', 'Soir'])}
+    <p class="note" id="pdSum"></p>
+    <label class="f" for="pdF">Forfait par repas</label><div class="suffix"><input inputmode="decimal" id="pdF" value="${fa(p ? p.forfait : kind === 'out' ? s.vacances : s.deplacement)}"></div>
+    <p class="hint" id="pdHint"></p>
     <p class="err" id="pdErr"></p>
     <div class="stack"><button class="btn" type="submit">Enregistrer</button>
     ${p ? '<button class="btn danger" type="button" id="pdDel">Supprimer</button>' : ''}
     <button class="btn sec" type="button" id="pdCancel">Annuler</button></div></form>`);
-  $('pdCancel').onclick = back;
-  const list = isExt ? l.ext : isOut ? state.outs : state.trips;
+  $('pdCancel').onclick = closeSheet;
+  if (wk) $('sheet').querySelectorAll('input[name=pdW]').forEach(r => r.onchange = () => {
+    const def = defaultStatus(dd.getFullYear(), dd.getMonth(), dd.getDate()), next = r.value === 'tt' ? 'maison' : 'site';
+    if (next === def) delete state.dayOverrides[day]; else state.dayOverrides[day] = next;
+    save(); render(); toast(r.value === 'tt' ? 'Télétravail ce jour-là' : 'Sur site ce jour-là');
+  });
+  const K = () => $('sheet').querySelector('input[name=pdK]:checked').value;
+  let lastK = kind;
+  const val = () => ({from: $('pdFrom').value, to: $('pdTo').value,
+    startMeal: $('sheet').querySelector('input[name=pdS]:checked').value, endMeal: $('sheet').querySelector('input[name=pdE]:checked').value});
+  const sync = () => {
+    const k = K();
+    if (k !== lastK && !p) { $('pdF').value = fa(k === 'out' ? s.vacances : s.deplacement); }   // forfait par défaut du type choisi
+    lastK = k;
+    $('pdNote').placeholder = k === 'out' ? 'Ex. : Week-end en famille' : 'Ex. : Formation';
+    $('pdHint').textContent = (k === 'out' ? 'Tous les repas entre le premier et le dernier sont comptés au forfait voyage, à la place de la cantine ou de la maison, quels que soient les jours.'
+      : 'Tous les repas entre le premier et le dernier sont comptés au forfait déplacement, jours travaillés ou non. Mettez 0 si les repas sont remboursés en note de frais.') + ' Un voyage et un déplacement ne peuvent pas se chevaucher.';
+    const v = val(); $('pdSum').textContent = v.from && v.to && v.from <= v.to ? (() => { const n = periodMeals(v);
+      return n ? `${n} repas au forfait, du ${v.startMeal} du ${fdm(v.from)} au ${v.endMeal} du ${fdm(v.to)}`.replace(/\.?$/, '.') : 'Aucun repas compris.'; })() : '';
+  };
+  $('pdForm').addEventListener('change', sync); sync();
+  const home = p ? (state.outs.includes(p) ? state.outs : state.trips) : null;
   $('pdForm').onsubmit = ev => {
     ev.preventDefault();
-    const err = m => void ($('pdErr').textContent = m), from = $('pdFrom').value, to = $('pdTo').value;
+    const err = m => void ($('pdErr').textContent = m), v = val(), k = K(), isOut = k === 'out';
     const f = $('pdF').value.trim() === '' ? 0 : parseAmount($('pdF').value);
-    if (!from || !to) return err('Indiquez les deux dates.');
-    if (to < from) return err('La date de fin est avant la date de début.');
-    if (isExt && (to < a || from > b)) return err(`La période doit avoir au moins un jour en commun avec le congé (${fdm(a)} → ${fdm(b, {year: 'numeric'})}).`);
-    if (list.some(x => x !== p && x.from <= to && from <= x.to)) return err(kind === 'trip' ? 'Ces dates chevauchent un autre déplacement.' : 'Ces dates chevauchent une autre période à l’extérieur.');
+    if (!v.from || !v.to) return err('Indiquez les deux dates.');
+    if (v.to < v.from) return err('Le retour est avant le départ.');
+    if (!periodMeals(v)) return err('Aucun repas compris : le départ le soir et le retour le midi du même jour ne laissent aucun repas.');
     if (Number.isNaN(f) || f < 0) return err('Forfait invalide.');
-    const data = {from, to, forfait: f, lunch: $('pdL').checked, dinner: $('pdD').checked};
-    if (!isExt) data.note = $('pdNote').value.trim();
-    if (p) Object.assign(p, data); else list.push(Object.assign({id: uid()}, data));
-    save(); render(); toast(kind === 'trip' ? (p ? 'Déplacement modifié' : 'Déplacement ajouté') : 'Période enregistrée'); back();
+    // aucun repas en commun avec un autre voyage ou déplacement
+    const clash = x => { if (x === p || x.from > v.to || v.from > x.to) return false;
+      for (let d = v.from > x.from ? v.from : x.from; d <= (v.to < x.to ? v.to : x.to); d = addDays(d, 1))
+        if ((inSlot(v, d, 'L') && inSlot(x, d, 'L')) || (inSlot(v, d, 'D') && inSlot(x, d, 'D'))) return true;
+      return false; };
+    if (state.trips.some(clash)) return err(isOut ? 'Un déplacement couvre déjà certains de ces repas : un voyage et un déplacement ne peuvent pas se chevaucher.' : 'Ces repas chevauchent un autre déplacement.');
+    if (state.outs.some(clash)) return err(isOut ? 'Ces repas chevauchent un autre voyage.' : 'Un voyage couvre déjà certains de ces repas : un voyage et un déplacement ne peuvent pas se chevaucher.');
+    const data = Object.assign(v, {forfait: f, note: $('pdNote').value.trim()}), list = isOut ? state.outs : state.trips;
+    if (p) { Object.assign(p, data); if (home !== list) { home.splice(home.indexOf(p), 1); list.push(p); } }   // changement de type
+    else list.push(Object.assign({id: uid()}, data));
+    save(); closeSheet(); render(); toast(isOut ? (p ? 'Voyage modifié' : 'Voyage ajouté') : (p ? 'Déplacement modifié' : 'Déplacement ajouté'));
   };
   if (p) $('pdDel').onclick = () => {
-    const idx = list.indexOf(p); list.splice(idx, 1); save(); render(); back();
-    toast(kind === 'trip' ? 'Déplacement supprimé' : 'Période supprimée', () => { list.splice(idx, 0, p); save(); render(); });
+    const idx = home.indexOf(p); home.splice(idx, 1); save(); closeSheet(); render();
+    toast(home === state.outs ? 'Voyage supprimé' : 'Déplacement supprimé', () => { home.splice(idx, 0, p); save(); render(); });
   };
 }
-$('addTrip').onclick = () => editPeriod('trip', null, null);
-$('addOut').onclick = () => editPeriod('out', null, null);
+$('addOut').onclick = () => { const k = dKey(Math.floor(viewMonth / 12), viewMonth % 12, 1); editPeriod('out', null, null, {from: k, to: k}); };
 
 /* ---------- congés ---------- */
 // Un congé = {id, from, fromHalf: am|pm, to, toHalf: am|pm, typeId: id d'un type ou 'std', note}.
@@ -2429,7 +2469,7 @@ function renderLeaves() {
     <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="radiogroup" id="hlSeg">
       <label><input type="radio" name="hl" value="maison" ${hl === 'maison' ? 'checked' : ''}>À la maison</label>
       <label><input type="radio" name="hl" value="cantine" ${hl === 'cantine' ? 'checked' : ''}>À la cantine</label></div>
-    <p class="hint">Une journée de congé compte deux repas à la maison. Les périodes à l’extérieur se règlent dans chaque congé (Planning › Repas).</p>`;
+    <p class="hint">Une journée de congé compte deux repas à la maison. Les voyages, avec leurs repas au forfait, se saisissent dans Planning › Repas.</p>`;
   $('hlSeg').querySelectorAll('input').forEach(i => i.onchange = () => { state.leaveCfg.halfLunch = i.value; save(); render(); toast('Paramètre enregistré'); });
   // types
   $('lvTypes').innerHTML = types.length ? '<div class="list">' + types.map(t => {
@@ -2832,7 +2872,9 @@ let setMode = 'budget';
 function applyTheme() {
   try { const dk = state.settings.theme === 'dark' || (state.settings.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.removeAttribute('media'); m.content = dk ? '#121518' : '#eef1f3'; }); } catch (e) {}
-  const t = state.settings.theme;
+  const t = state.settings.theme, rs = document.documentElement.style, hx = v => /^#[0-9a-f]{6}$/i.test(v || '');
+  if (hx(state.settings.voyColor)) rs.setProperty('--voy', state.settings.voyColor); else rs.removeProperty('--voy');
+  if (hx(state.settings.dpColor)) rs.setProperty('--dpc', state.settings.dpColor); else rs.removeProperty('--dpc');
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   const r = $('themeSeg').querySelector(`input[value=${t === 'light' || t === 'dark' ? t : 'system'}]`); if (r) r.checked = true;
 }
