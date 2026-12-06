@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Mon mois">
+<meta name="application-name" content="Mon mois">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111419" media="(prefers-color-scheme: dark)">
+<title>Mon mois</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('webapp');</script>
+<header><h1 id="title">Paramètres</h1><p id="sub">Budget, congés et données</p></header>
+<main>
+ <div id="banner"></div>
+ <section data-view="seance">
+  <div class="card" id="sesHead"></div>
+  <div id="sesBody"></div>
+  <h2>Historique</h2>
+  <div id="sesHist"></div>
+ </section>
+ <section data-view="depenses">
+  <div class="card" id="expSummary"></div>
+  <div class="stack"><button class="btn" id="addAny" type="button">Ajouter</button></div>
+  <div class="fbar">
+  <span class="flab" aria-hidden="true">Regrouper</span>
+  <label class="pillsel"><span id="expGroupTxt" aria-hidden="true">Par compte</span>
+   <select id="expGroup" autocomplete="off" aria-label="Regrouper les prélèvements">
+    <option value="acc" selected>Par compte</option>
+    <option value="cat">Par catégorie</option></select></label>
+  <div class="filters" id="expFilter" role="tablist" aria-label="Filtres"></div>
+  </div>
+  <div id="expList"></div>
+  <div id="provList"></div>
+  <div hidden><button id="addExp" type="button"></button><button id="addProv" type="button"></button><p id="expBlock"></p><p id="provBlock"></p></div>
+ </section>
+ <section data-view="calendrier">
+  <div class="seg" id="dayMode" role="radiogroup" aria-label="Affichage">
+   <label><input type="radio" name="dm" value="conges" checked>Congés</label>
+   <label><input type="radio" name="dm" value="repas">Repas</label></div>
+  <div class="card" id="calCard"></div>
+  <div id="dmRepas" hidden>
+  <p class="err" id="mealWarn"></p>
+  <h2>Repas du mois</h2>
+  <div class="card" id="mealCount"></div>
+  <h2>Voyages et déplacements</h2>
+  <div id="outList"></div>
+  <div class="stack"><button class="btn sec" id="addOut" type="button">Ajouter un voyage ou un déplacement</button></div>
+  <div id="oldVac"><h2>Anciennes vacances</h2><div id="vacList"></div>
+   <p class="hint">Périodes créées avant le planning des congés. Les repas en voyage se saisissent désormais dans Planning › Repas › Voyages.</p></div>
+  <button class="linkbtn" id="goMealSet" type="button">Tarifs, comptes et télétravail : Paramètres ›</button>
+  </div>
+  <div id="dmConges">
+   <div class="stack"><button class="btn" id="addLeave" type="button">Poser un congé</button></div>
+   <h2>Soldes</h2>
+   <div id="lvBal"></div>
+   <h2>Congés posés</h2>
+   <div id="lvList"></div>
+   <h2>Régularisations</h2>
+   <div id="lvReg"></div>
+   <div class="stack"><button class="btn sec" id="addReg" type="button">Ajouter une régularisation</button></div>
+   <button class="linkbtn" id="goLvSet" type="button">Types, ordre de débit et règles de crédit : Paramètres ›</button>
+  </div>
+ </section>
+ <section data-view="revenus">
+  <div class="seg" id="incMode" role="radiogroup" aria-label="Affichage">
+   <label><input type="radio" name="im" value="rev" checked>Revenus</label>
+   <label><input type="radio" name="im" value="sim">Simulateur de paie</label></div>
+  <div id="incSim" hidden></div>
+  <div id="incMain">
+  <div class="card" id="incSummary"></div>
+  <h2>Salaire par défaut</h2>
+  <div class="card" id="incSalary"></div>
+  <h2>Salaires saisis</h2>
+  <div id="incMonths"></div>
+  <div class="stack"><button class="btn sec" id="impBtn" type="button">Importer l’historique</button></div>
+  <h2>Dons et autres revenus</h2>
+  <div id="incOthers"></div>
+  <div class="stack"><button class="btn sec" id="addInc" type="button">Ajouter un don ou un revenu</button></div>
+  </div>
+ </section>
+ <section data-view="reglages">
+  <div class="seg" id="setMode" role="radiogroup" aria-label="Sujet">
+   <label><input type="radio" name="sm" value="budget" checked>Budget</label>
+   <label><input type="radio" name="sm" value="conges">Congés</label>
+   <label><input type="radio" name="sm" value="donnees">Données</label></div>
+  <div id="smBudget">
+   <h2>Comptes</h2>
+   <div id="accounts"></div>
+   <div class="stack"><button class="btn" id="addAcc" type="button">Ajouter un compte</button></div>
+   <h2>Salaire</h2>
+   <div class="card" id="salSet"></div>
+   <h2>Catégories de dépenses</h2>
+   <div id="cats"></div>
+   <div class="stack"><button class="btn sec" id="addCat" type="button">Ajouter une catégorie</button></div>
+   <h2>Tarifs</h2>
+   <div id="tars"></div>
+   <div class="stack"><button class="btn sec" id="addTar" type="button">Ajouter un tarif</button></div>
+   <h2>Repas et télétravail</h2>
+   <div class="card" id="mealSet"></div>
+  </div>
+  <div id="smConges" hidden>
+   <h2>Congé standard</h2>
+   <div class="card" id="lvCascade"></div>
+   <h2>Types de congés</h2>
+   <div id="lvTypes"></div>
+   <div class="stack"><button class="btn sec" id="addLvType" type="button">Ajouter un type</button></div>
+   <h2>Règles de crédit</h2>
+   <div id="lvRules"></div>
+   <div class="stack"><button class="btn sec" id="addLvRule" type="button">Ajouter une règle</button></div>
+   <h2>Repas pendant les congés</h2>
+   <div class="card" id="lvMealSet"></div>
+  </div>
+  <div id="smData" hidden>
+   <h2>Apparence</h2>
+   <div class="card">
+    <div class="seg" id="themeSeg" role="radiogroup" aria-label="Apparence">
+     <label><input type="radio" name="th" value="system">Système</label>
+     <label><input type="radio" name="th" value="light">Clair</label>
+     <label><input type="radio" name="th" value="dark">Sombre</label></div>
+    <p class="hint">« Système » suit le réglage de l’iPhone (mode clair le jour, sombre le soir s’il est automatique).</p>
+   </div>
+   <h2>Sauvegarde iCloud</h2>
+   <div class="card">
+    <p class="m0" id="lastExport"></p>
+    <p class="hint">Sur iPhone, choisissez « Enregistrer dans Fichiers » puis iCloud Drive.</p>
+    <div class="stack">
+     <button class="btn" id="exportBtn" type="button">Sauvegarder</button>
+     <button class="btn sec" id="importBtn" type="button">Restaurer une sauvegarde</button>
+     <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    </div>
+    <button class="linkbtn" id="copyBtn" type="button">Copier les données (secours)</button>
+    <label class="f" for="bkDays">Rappel de sauvegarde</label>
+    <select id="bkDays"><option value="0">Désactivé</option><option value="3">Après 3 jours sans sauvegarde</option><option value="7">Après 7 jours sans sauvegarde</option>
+     <option value="14">Après 14 jours sans sauvegarde</option><option value="30">Après 30 jours sans sauvegarde</option></select>
+    <label class="chk"><input type="checkbox" id="bkBilan">Proposer une sauvegarde après chaque bilan validé</label>
+   </div>
+   <h2>Historique automatique</h2>
+   <div class="card"><p class="hint mt0">Chaque jour d’utilisation, une copie de vos données est gardée sur cet appareil (14 jours). Elle permet de revenir en arrière après une erreur ; elle ne remplace pas la sauvegarde dans iCloud.</p>
+    <div id="snapList"></div></div>
+   <h2>Tout effacer</h2>
+   <div class="card"><p class="hint mt0">Supprime comptes, dépenses, revenus, bilans, congés et réglages de cet appareil. Pensez à sauvegarder avant.</p>
+    <div class="stack"><button class="btn danger" id="resetBtn" type="button">Tout effacer</button></div></div>
+   <p class="hint ver" id="appVer"></p>
+  </div>
+ </section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+ <a class="tab" href="#seance"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Bilan</a>
+ <a class="tab" href="#depenses"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Dépenses</a>
+ <a class="tab" href="#revenus"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6M4 20h16"/></svg>Revenus</a>
+ <a class="tab" href="#calendrier"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Planning</a>
+ <a class="tab" href="#reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.3"/><path class="ray" d="M12 3.2v2.8M12 18v2.8M3.2 12H6M18 12h2.8M5.8 5.8l2 2M16.2 16.2l2 2M5.8 18.2l2-2M16.2 7.8l2-2"/></svg>Paramètres</a>
+</nav>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="scrim" id="mpScrim"><div class="sheet" id="mp" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" type="button">Annuler</button></div>
+
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/bilan.js"></script>
+<script src="js/revenus.js"></script>
+<script src="js/provisions.js"></script>
+<script src="js/depenses.js"></script>
+<script src="js/planning.js"></script>
+<script src="js/conges.js"></script>
+<script src="js/reglages.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
