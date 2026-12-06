@@ -166,8 +166,8 @@ function monthNav(prev, next, title, {sub = '', unit = 'Mois', cls = '', id = ''
 document.addEventListener('click', ev => {
   const h = ev.target.closest('main .monthnav h3');
   if (!h || h.closest('#bmNav')) return;             // le mois personnalisé des soldes a son propre sélecteur
-  const seance = !!h.closest('#sesHead');
-  monthPicker(seance ? viewMonth - 1 : viewMonth, i => { viewMonth = seance ? i + 1 : i; render(); }, {title: seance ? 'Bilan de fin de…' : 'Aller au mois'});
+  const fin = !!h.closest('#sesHead, #incSummary');      // bilan et revenus : mois de fin ; le reste : mois suivant
+  monthPicker(fin ? viewMonth - 1 : viewMonth, i => { viewMonth = fin ? i + 1 : i; render(); }, {title: h.closest('#sesHead') ? 'Bilan de fin de…' : 'Aller au mois'});
 });
 
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });

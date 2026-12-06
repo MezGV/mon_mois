@@ -419,8 +419,9 @@ details.done{margin-top:14px}details.done summary{cursor:pointer;color:var(--mut
 .card,.list{border-radius:14px}
 .card{padding:10px 12px}
 .btn,.iconbtn,input[type=text],input[inputmode],select,input[type=month],input[type=date],.mpick{border-radius:var(--r)}
-/* texte des champs aligné à droite partout (le suffixe €, % ou j reste à l'extrémité) */
-input[type=text],input[inputmode],input[type=date],input[type=month],select,.mpick{text-align:right}select{text-align-last:right}
+/* alignement des champs : texte, listes et dates à gauche ; valeurs, pourcentages et sommes (inputmode decimal ou numeric) à droite, le suffixe €, % ou j restant à l'extrémité */
+input[type=text],input[type=date],input[type=month],input:not([type]),select,textarea,.mpick{text-align:left}select{text-align-last:left}
+input[inputmode=decimal],input[inputmode=numeric]{text-align:right}
 .note,.infobox,.missbox,.hero{border-radius:14px}
 .seg{padding:3px;gap:3px;border-radius:var(--r)}
 .seg label,.seg.types label{min-height:calc(var(--ctl) - 8px);padding:4px;border-radius:var(--ri);font-size:15px}

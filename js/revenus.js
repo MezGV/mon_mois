@@ -16,14 +16,10 @@ function salaryTotal(i) {     // salaire principal du mois et salaires suppléme
   const rate = all.every(x => x.rate === base.rate) || !imposable ? base.rate : r2(impot / imposable * 100);
   return {net: sum(x => x.net), imposable, rate, impot, source: base.source, base, extras};
 }
-let incReturn = null;         // mois du bilan à retrouver en quittant la page des revenus
+// les revenus affichent le mois du bilan (viewMonth - 1), comme la séance ; Dépenses et Planning affichent viewMonth
 function openIncome(M) {
-  incReturn = M + 1; viewMonth = M; render(); location.hash = '#revenus';
+  viewMonth = M + 1; render(); location.hash = '#revenus';
 }
-window.addEventListener('hashchange', () => {
-  if (incReturn === null || location.hash === '#revenus') return;
-  viewMonth = incReturn; incReturn = null; render();
-});
 const giftsFunding = P => state.income.others.filter(g => g.dest === 'mois' && mIdx(g.month) === P);
 const giftsSaving = M => state.income.others.filter(g => g.dest === 'epargne' && mIdx(g.month) === M);
 function incomeOf(s) {        // revenus d'une séance validée (compatible avec les anciennes séances)
@@ -35,7 +31,7 @@ function incomeOf(s) {        // revenus d'une séance validée (compatible avec
 const pctTxt = v => String(v).replace('.', ',') + ' %';
 const taxOf = x => r2(x.imposable * x.rate / 100);
 function renderIncome() {
-  const i = viewMonth, s = salaryAt(i), t = byRole('tampon')[0], e = byRole('epargne')[0], def = state.income.default;
+  const i = viewMonth - 1, s = salaryAt(i), t = byRole('tampon')[0], e = byRole('epargne')[0], def = state.income.default;
   const recv = state.income.others.filter(g => mIdx(g.month) === i);
   const ex = extrasAt(i);
   const tot = (s ? s.net : 0) + ex.reduce((a, x) => a + x.net, 0) + recv.reduce((a, g) => a + g.amount, 0);
@@ -115,7 +111,7 @@ function salaryForm(title, intro, x, withMonth, extraBtn, withLabel) {
   const f = v => v || v === 0 ? String(v).replace('.', ',') : '';
   openSheet(`<h3>${esc(title)}</h3>${intro ? `<p class="hint mt1">${intro}</p>` : ''}
     <form id="salForm" novalidate>
-      ${withMonth ? `<label class="f" for="salFrom">À partir de</label><input type="month" id="salFrom" value="${esc(x && x.from ? x.from : mStr(viewMonth))}">` : ''}
+      ${withMonth ? `<label class="f" for="salFrom">À partir de</label><input type="month" id="salFrom" value="${esc(x && x.from ? x.from : mStr(viewMonth - 1))}">` : ''}
       ${withLabel ? `<label class="f" for="salLabel">Libellé</label><input type="text" id="salLabel" maxlength="40" value="${esc(x && x.label ? x.label : '')}" placeholder="Ex. : prime">` : ''}
       <label class="f" for="salNet">Net à payer</label><div class="suffix"><input inputmode="decimal" id="salNet" value="${f(x && x.net)}" placeholder="0"></div>
       <label class="f" for="salImp">Net imposable</label><div class="suffix"><input inputmode="decimal" id="salImp" value="${f(x && x.imposable)}" placeholder="0"></div>
@@ -273,7 +269,7 @@ function editOther(id) {
     <div class="seg two" role="radiogroup">
       <label><input type="radio" name="od" value="mois" ${dest === 'mois' ? 'checked' : ''}>Alimenter un mois</label>
       <label><input type="radio" name="od" value="epargne" ${dest === 'epargne' ? 'checked' : ''}>Épargne</label></div>
-    <label class="f" for="oMonth" id="oMLab"></label><input type="month" id="oMonth" value="${esc(g ? g.month : mStr(viewMonth))}">
+    <label class="f" for="oMonth" id="oMLab"></label><input type="month" id="oMonth" value="${esc(g ? g.month : mStr(viewMonth - 1))}">
     <p class="hint" id="oHint"></p>
     <p class="err" id="oErr"></p>
     <div class="stack"><button class="btn" type="submit">Enregistrer</button>
