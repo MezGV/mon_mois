@@ -41,12 +41,13 @@ function leaveHalves(l) {          // demi-journées ouvrées couvertes par un c
 // consomme les lots les plus anciens d'abord. Un transfert déplace les lots en gardant leur date d'acquisition.
 // Une demi-journée posée est rattachée à son compteur le jour du congé (selon le solde disponible) mais n'est décomptée
 // du compteur qu'en fin du mois suivant, comme sur la fiche de paie. Entre les deux, elle est « à décompter ».
-// Ordre dans une journée : transferts (-1), crédits (0), répartitions (0.5, compteurs du 1er après ses crédits), décomptes (2), expirations en fin de journée (3).
+// Ordre dans une journée : transferts (-1), crédits (0), décomptes (2), expirations en fin de journée (3), répartitions (4, soldes de fin de journée).
 const bookKey = k => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) + 1, 0); return dKey(d.getFullYear(), d.getMonth(), d.getDate()); };   // dernier jour du mois suivant
-// Répartition (congé standard) d'après l'état des compteurs au 1er du mois du congé (« absence ») ou au 1er du mois du décompte (« debit »).
+// Répartition (congé standard) d'après les soldes au 1er du mois du congé (« absence ») ou au 1er du mois du décompte (« debit »).
+// Le solde du 1er d'un mois est celui de la veille au soir (dernier jour du mois précédent), avant les crédits du 1er.
 const lvBasis = l => (l.basis === 'absence' || l.basis === 'debit') ? l.basis : (state.leaveCfg.basis === 'debit' ? 'debit' : 'absence');
 const BASIS = {absence: '1er du mois du congé', debit: '1er du mois du décompte (mois suivant)'};
-const refKey = (k, b) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1 + (b === 'debit' ? 1 : 0), 1); return dKey(d.getFullYear(), d.getMonth(), 1); };
+const refKey = (k, b) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1 + (b === 'debit' ? 1 : 0), 0); return dKey(d.getFullYear(), d.getMonth(), d.getDate()); };   // veille du 1er de référence, en fin de journée
 const mdOk = v => /^\d{2}-\d{2}$/.test(v || '');
 function computeLedger(leaves, H) {
   leaves.forEach(l => { if (l.to && bookKey(l.to) > H) H = bookKey(l.to); });
@@ -87,7 +88,7 @@ function computeLedger(leaves, H) {
   const all = [];
   leaves.forEach(l => { const b = lvBasis(l); leaveHalves(l).forEach(x => { const ref = refKey(x.key, b);
     all.push({d: x.key, h: x.h, l, ref});
-    ev.push({key: ref, o: 0.5, h: x.h, l, d: x.key}); ev.push({key: bookKey(x.key), o: 2, h: x.h, l, d: x.key}); }); });
+    ev.push({key: ref, o: 4, h: x.h, l, d: x.key}); ev.push({key: bookKey(x.key), o: 2, h: x.h, l, d: x.key}); }); });
   ev.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : a.o - b.o || (a.d || '').localeCompare(b.d || '') || (a.h === 'pm') - (b.h === 'pm'));
   const cfg = state.leaveCfg, cas = cfg.cascade.filter(id => bal[id] !== undefined);
   const fb = cas.includes(cfg.fallback) ? cfg.fallback : cas[cas.length - 1];
@@ -126,7 +127,7 @@ function computeLedger(leaves, H) {
         // réservé : demi-journées prises au plus tard ce jour, déjà réparties, ou pas encore (répartition provisoire)
         let res = pl[tid].reduce((a, x) => a + (x.d <= e.key ? 0.5 : 0), 0);
         const tmp = {}; Object.keys(bal).forEach(id => { tmp[id] = 0; });
-        all.filter(x => x.d <= e.key && x.ref > e.key).forEach(x => {
+        all.filter(x => x.d <= e.key && x.ref >= e.key).forEach(x => {
           const q = pick(x.l, id => bal[id] - pend[id] - tmp[id]);
           if (q.tid && tmp[q.tid] !== undefined) { tmp[q.tid] += 0.5; if (q.tid === tid) res += 0.5; } });
         const free = lots[tid].map(x => { const k = Math.min(x.amt, Math.max(0, res)); res = r3(res - k); return r3(x.amt - k); });
@@ -154,7 +155,7 @@ function computeLedger(leaves, H) {
         debit(a.t, e.key, 0.5, l, null, e.d); }
       return;
     }
-    // o === 0.5 : répartition de la demi-journée e.d d'après l'état des compteurs à ce 1er du mois
+    // o === 4 : répartition de la demi-journée e.d d'après les soldes en fin de la veille du 1er de référence
     const p = per[l.id] || (per[l.id] = {total: 0, by: {}, ov: false, ref: e.key}), av = id => bal[id] - pend[id];
     let {tid, ov} = pick(l, av);
     if (tid && bal[tid] !== undefined) { pend[tid] = r3(pend[tid] + 0.5); pl[tid].push({d: e.d}); if (av(tid) < -1e-9) ov = true; halves.push({t: tid, d: e.d, h: e.h, b: bookKey(e.d), r: e.key, ex: l.typeId !== 'std'}); }
@@ -363,7 +364,7 @@ function renderLeaves() {
     <div class="seg two" role="radiogroup" id="basisSeg">
       <label><input type="radio" name="lbs" value="absence" ${bs === 'absence' ? 'checked' : ''}>1er du mois du congé</label>
       <label><input type="radio" name="lbs" value="debit" ${bs === 'debit' ? 'checked' : ''}>1er du mois du décompte</label></div>
-    <p class="hint">Valeur par défaut, modifiable pour chaque congé. Le décompte réel a toujours lieu à la fin du mois qui suit le congé (fiche de paie).</p>`);
+    <p class="hint">Valeur proposée pour les nouveaux congés uniquement : les congés déjà posés gardent leur propre réglage, modifiable dans chaque congé. Le décompte réel a toujours lieu à la fin du mois qui suit le congé (fiche de paie).</p>`);
   $('basisSeg').querySelectorAll('input').forEach(i => i.onchange = () => { state.leaveCfg.basis = i.value; save(); render(); toast('Valeur par défaut enregistrée.'); });
   const hl = state.leaveCfg.halfLunch === 'cantine' ? 'cantine' : 'maison';
   $('lvMealSet').innerHTML = `<label class="f mt0">Demi-journée de congé un jour sur site : le déjeuner est pris</label>
@@ -442,8 +443,7 @@ function editLeave(id, date) {
       ${state.leaveTypes.map(t => `<option value="${esc(t.id)}" ${cur === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
     <p class="hint" id="lvTypeHint"></p>
     <div id="lvBasisW"><label class="f" for="lvBasis">Répartition d’après les compteurs au</label>
-      <select id="lvBasis"><option value="">Par défaut : ${esc(BASIS[state.leaveCfg.basis === 'debit' ? 'debit' : 'absence'])}</option>
-        ${Object.entries(BASIS).map(([k, v]) => `<option value="${k}" ${l && l.basis === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+      <select id="lvBasis">${Object.entries(BASIS).map(([k, v]) => `<option value="${k}" ${lvBasis(l || {}) === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
     <div class="seg two mt3" role="radiogroup" aria-label="Durée">${rad('lm', 'one', single, 'Un jour')}${rad('lm', 'per', !single, 'Plusieurs jours')}</div>
     <div id="lvOne">
       <label class="f" for="lvDay">Date</label><input type="date" id="lvDay" value="${esc(d0)}">
@@ -484,7 +484,7 @@ function editLeave(id, date) {
     if (!p.total) { box.textContent = 'Aucun jour ouvré : les week-ends et jours fériés ne sont pas décomptés.'; return; }
     const bks = [...new Set(leaveHalves(d).map(x => bookKey(x.key)))].map(k => fdm(k, {year: 'numeric'}));
     box.innerHTML = `<b>${fmtJ(p.total)} ouvrés</b>, décomptés ${bks.length > 1 ? 'les ' + bks.slice(0, -1).join(', ') + ' et ' + bks[bks.length - 1] : 'le ' + bks[0]} (fiche de paie du mois suivant)`
-      + (tid === 'std' ? `<br><span class="mut">Répartition d’après les compteurs au ${[...new Set(leaveHalves(d).map(x => refKey(x.key, lvBasis(draft))))].map(k => fdm(k, {year: 'numeric'})).join(', ')}</span>` : '') + ids.map(i => `<br>${lvBadge(i)} ${fmtJ(p.by[i])}`
+      + (tid === 'std' ? `<br><span class="mut">Répartition d’après les compteurs au ${[...new Set(leaveHalves(d).map(x => addDays(refKey(x.key, lvBasis(draft)), 1)))].map(k => fdm(k, {year: 'numeric'})).join(', ')}</span>` : '') + ids.map(i => `<br>${lvBadge(i)} ${fmtJ(p.by[i])}`
         + (lvCounted(lvType(i)) ? ` <span class="mut">· reste ${fmtJ(availAt(L2, i, d.to))} disponibles au ${fdm(d.to)}</span>` : ' <span class="mut">· sans décompte</span>')).join('')
       + (p.ov ? `<br><span class="neg">${!ids.length ? 'Aucun type dans le congé standard : réglez l’ordre de débit.' : 'Solde insuffisant : il deviendra négatif.'}</span>` : '');
   };
@@ -498,7 +498,7 @@ function editLeave(id, date) {
     const [s1, e1] = lvSpan(d), clash = state.leaves.find(x => { if (x.id === id) return false; const [s2, e2] = lvSpan(x); return s1 < e2 && s2 < e1; });
     if (clash) return err('Ces dates chevauchent le congé du ' + lvRange(clash) + '.');
     const data = Object.assign(d, {typeId: $('lvType').value, note: $('lvNote').value.trim()}), bs = $('lvBasis').value;
-    if (data.typeId === 'std' && bs) data.basis = bs; else if (l) delete l.basis;
+    if (data.typeId === 'std') data.basis = bs || lvBasis({}); else if (l) delete l.basis;
     if (l) Object.assign(l, data); else state.leaves.push(Object.assign({id: uid()}, data));
     save(); closeSheet(); render(); toast(l ? 'Congé modifié.' : 'Congé enregistré.');
   };

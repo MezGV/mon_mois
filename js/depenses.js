@@ -84,8 +84,8 @@ function renderExpenses() {
       <div class="track"><div class="fill" style="--w:${((per[a.id] || 0) / max * 100).toFixed(1)}%"></div></div></div>`).join('')
       + (ptot ? `<div class="bar"><div class="lab"><b>Provisions → ${esc(ep ? ep.name : 'Épargne')}</b><span>${eur.format(ptot)}</span></div>
       <div class="track"><div class="fill epa" style="--w:${(ptot / max * 100).toFixed(1)}%"></div></div></div>` : '') + '</div>' : ''}
-    ${pays.length ? '<div class="note"><b>Provisions mises en dépense ce mois</b>' + pays.map(x =>
-      `<div class="calc mt1"><div><span>${esc(x.p.name)} : ${esc(ep ? ep.name : 'Épargne')} → ${esc(accName(x.p.payAccountId))}</span><span>${eur.format(x.v)}</span></div></div>`).join('') + '</div>' : ''}`;
+    ${pays.length ? '<div class="note"><b>Provisions mises en dépense ce mois</b><div class="calc mt1">' + pays.map(x =>
+      `<div><span>${esc(x.p.name)} <span class="mut">→ ${esc(accName(x.p.payAccountId))}</span></span><span>${eur.format(x.v)}</span></div>`).join('') + '</div></div>' : ''}`;
   $('mPrev').onclick = () => { viewMonth--; render(); };
   $('mNext').onclick = () => { viewMonth++; render(); };
 
@@ -142,7 +142,7 @@ function renderExpenses() {
   const byName = (a, b) => a.name.localeCompare(b.name, 'fr');
   const known = id => state.categories.some(c => c.id === id);
   const groups = byCat
-    ? [...state.categories, {id: null, name: 'Sans catégorie'}].map(c => ({name: c.name,
+    ? [...state.categories, {id: null, name: 'Sans catégorie'}].map(c => ({name: c.name, color: c.color || 'var(--mut)',
         has: e => c.id ? e.categoryId === c.id : !known(e.categoryId), meal: l => !!l.accountId && c.id === foodCatId()}))
     : deps.map(a => ({name: a.name, total: per[a.id] || 0, has: e => e.accountId === a.id, meal: l => l.accountId === a.id}));
   let html = groups.map(g => {
@@ -151,7 +151,7 @@ function renderExpenses() {
     if (!list.length && !ml.length) return '';
     // total d'une catégorie : mêmes règles que les totaux par compte (péages exclus)
     const total = g.total ?? r2(list.reduce((t, e) => t + (calcOf(e) !== 'peage' && occurs(e, viewMonth) ? amountAt(e, viewMonth) : 0), 0) + ml.reduce((t, l) => t + l.amount, 0));
-    return `<div class="grp"><span>${esc(g.name)}</span><span>${eur.format(total)}</span></div><div class="list">${ml.map(mealRow).join('')}${list.map(rowHtml).join('')}</div>`;
+    return `<div class="grp"><span>${g.color ? `<i class="dot" style="--c:${esc(g.color)}"></i>` : ''}${esc(g.name)}</span><span>${eur.format(total)}</span></div><div class="list">${ml.map(mealRow).join('')}${list.map(rowHtml).join('')}</div>`;
   }).join('');
   const orphan = meals.filter(l => !l.accountId);
   if (orphan.length) html += `<div class="grp"><span>Repas sans compte (non comptés)</span></div><div class="list">${orphan.map(mealRow).join('')}</div>`;

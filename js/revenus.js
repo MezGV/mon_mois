@@ -303,6 +303,9 @@ function editOther(id) {
 const SIM_YEAR = 2026;      // année proposée par défaut ; les taux et barèmes sont à saisir
 const SIM_KEYS = ['pmss', 'vp', 'vd', 'a1', 'a2', 'cet', 'csgd', 'csgnd', 'crds', 'ass', 'b1', 'x1', 'b2', 'x2', 'b3', 'x3', 'b4', 'x4', 'abp', 'abmin', 'abmax', 'qf', 'd1', 'd2', 'dr'];
 const simDefaults = () => Object.assign({yr: String(SIM_YEAR), iry: String(SIM_YEAR)}, ...SIM_KEYS.map(k => ({[k]: ''})));
+// Valeurs en vigueur en 2026 (cotisations au 1er janvier 2026, barème de l'impôt sur les revenus 2025)
+const SIM_2026 = {yr: '2026', iry: '2026', pmss: '4005', vp: '6,9', vd: '0,4', a1: '4,01', a2: '9,72', cet: '0,14', ass: '98,25', csgd: '6,8', csgnd: '2,4', crds: '0,5',
+  b1: '11600', x1: '11', b2: '29579', x2: '30', b3: '84577', x3: '41', b4: '181917', x4: '45', abp: '10', abmin: '509', abmax: '14555', qf: '1807', d1: '897', d2: '1483', dr: '45,25'};
 // sections des fenêtres de valeurs : [titre, aide, lignes] ; une ligne = 1 ou 2 champs [clé, libellé, unité]
 const SIM_PARAMS = [
   ['', '', [[['pmss', 'Plafond mensuel de la Sécurité sociale', '€']]]],
@@ -355,7 +358,7 @@ function simModel(p, q, primes) {
   if (['pts', 'pv', 'anc', 'parts', 'oth2', 'ratem', 'm13p'].some(k => Number.isNaN(n(k))) || Object.keys(simDefaults()).some(k => k !== 'yr' && k !== 'iry' && Number.isNaN(simNum(q[k])))) return null;
   const Bm = n('pts') * n('pv') * (1 + n('anc') / 100), mo = simCot(Bm, 1, q);
   const comps = [];
-  if (p.m13 === '1') comps.push({label: '13e mois', B: Bm * (n('m13p') || 100) / 100, times: 1});
+  if (p.m13 === '1') comps.push({label: '13e mois', id: 'm13', B: Bm * (n('m13p') || 100) / 100, times: 1});
   primes.forEach(x => { const v = k => simNum(x[k]);
     const B = x.mode === 'pts' ? v('pts') * n('pv') : v('pct') / 100 * (x.base === 'libre' ? v('baseVal') : Bm), t = v('times') || 1;
     comps.push({label: x.label || 'Prime', B: B * t, times: t, id: x.id, one: B}); });
@@ -370,6 +373,7 @@ function simModel(p, q, primes) {
   const year = 12 * pay + comps.reduce((a, c) => a + c.pay, 0);
   return {brut: Bm, mo, comps, ann, abat, other, rni, parts, ir, auto, rate, manual: n('ratem') > 0, pay, taxM: tax(mo.imposable), year, brutYear: ann.B};
 }
+let simSel = '';          // mois simulé : '' = mois normal, sinon identifiant du 13e mois ('m13') ou d'une prime
 function renderSim() {
   const p = state.income.sim = Object.assign({pts: '', pv: '', anc: '', sit: 'seul', parts: '1', oth2: '', ratem: '', m13: '0', m13p: '100'}, state.income.sim || {});
   const q = state.income.simParams = Object.assign(simDefaults(), state.income.simParams || {});
@@ -401,21 +405,21 @@ function renderSim() {
       <p class="hint" id="empNone">Prévoyance, complémentaire santé, retraite complémentaire et autres retenues : à reprendre de votre bulletin de paie.</p>
       <div class="stack"><button class="btn sec" id="sAddEmp" type="button">Ajouter une cotisation</button></div>
       <div class="calc mt3"><div class="tot"><span>Total des cotisations</span><span id="sCot"></span></div></div></div>
-    <h2>Net à payer et impôts</h2>
-    <div class="card"><div class="hero neu"><span class="lbl">Net à payer par mois</span><span class="num" id="sPay"></span><span class="lbl" id="sHeroSub"></span></div>
-      <div class="grp in mt3"><span>Du brut au net imposable</span></div>
-      <div class="calc"><div><span>Net avant impôts</span><span id="sNet"></span></div><div><span>Net imposable</span><span id="sImp"></span></div></div>
-      <div class="grp in mt3"><span>Impôt annuel du foyer</span><span id="sIrTot"></span></div>
-      <div class="calc" id="sIR"></div>
-      <div class="grp in mt3"><span>Prélèvement à la source</span></div>
-      <div class="calc"><div><span>Taux de prélèvement</span><span id="sRate"></span></div><div><span>Impôts prélevés par mois</span><span id="sTax"></span></div></div>
-      <div class="calc mt3" id="sComps"></div>
-      <div class="calc mt3"><div class="tot"><span>Net à payer sur l’année</span><span id="sYear"></span></div></div>
+    <h2>Construction du net à payer</h2>
+    <div class="card"><div id="sSelW" class="mb2"><label class="f mt0" for="sSel">Mois simulé</label><select id="sSel"></select></div>
+      <div class="calc flow" id="sBuild"></div>
+      <div class="calc flow" id="sIR"></div>
+      <div class="calc flow"><div><span>Taux moyen calculé</span><span id="sAuto"></span></div><div class="strong"><span>Taux retenu</span><span id="sRate"></span></div></div>
+      <div class="calc flow" id="sPayB"></div>
+      <div class="hero neu line mt3"><span class="lbl" id="sPayLbl">Net à payer par mois</span><span class="num" id="sPay"></span><span class="lbl" id="sHeroSub"></span></div>
+      <div class="calc flow mt3" id="sComps"></div>
+      <div class="calc flow"><div class="tot"><span>Net à payer sur l’année</span><span id="sYear"></span></div></div>
       <p class="err" id="simErr"></p>
       <div class="stack"><button class="btn sec" id="sUse" type="button">Utiliser comme salaire par défaut</button></div></div>
     <h2>Valeurs de l’année</h2>
     <div class="list"><button class="row" type="button" data-yr="cot"><span class="t"><b>Cotisations</b><span id="sYrCot"></span></span><span class="chev"></span></button>
-      <button class="row" type="button" data-yr="ir"><span class="t"><b>Barème de l’impôt</b><span id="sYrIr"></span></span><span class="chev"></span></button></div>`;
+      <button class="row" type="button" data-yr="ir"><span class="t"><b>Barème de l’impôt</b><span id="sYrIr"></span></span><span class="chev"></span></button></div>
+    <div class="stack"><button class="btn sec" id="sResetYr" type="button">Réinitialiser aux valeurs 2026</button></div>`;
   let r = null;
   const show = () => {
     r = simModel(p, q, primes); const has = !!r && r.brut > 0, d = '–', v = x => has ? eur.format(r2(x)) : d, set = (id, t) => $(id).textContent = t;
@@ -424,12 +428,30 @@ function renderSim() {
     $('sProOth').hidden = !oth; set('sProOthV', eur.format(oth)); $('sProRate').hidden = !rm; set('sProRateV', pctTxt(rm));
     set('sYrCot', 'Au 1er janvier ' + (q.yr || '') + ' · plafond ' + eur.format(simNum(q.pmss) || 0)); set('sYrIr', 'Impôt ' + (q.iry || '') + ' · tranches de ' + pctTxt(simNum(q.x1) || 0) + ' à ' + pctTxt(simNum(q.x4) || 0));
     set('simErr', r ? '' : 'Une valeur n’est pas un nombre valide.');
-    set('sBrut', v(has && r.brut)); set('sCot', has ? '−' + eur.format(r2(r.mo.cot)) : d); set('sNet', v(has && r.mo.net)); set('sImp', v(has && r.mo.imposable));
-    set('sRate', has ? pctTxt(r2(r.rate)) + (r.manual ? ' (imposé)' : '') : d); set('sTax', v(has && r.taxM)); set('sPay', v(has && r.pay)); set('sYear', v(has && r.year)); set('sIrTot', v(has && r.ir.tax));
-    set('sHeroSub', has ? 'Taux de prélèvement ' + pctTxt(r2(r.rate)) + ' · impôts prélevés ' + eur.format(r2(r.taxM)) : 'Renseignez le coefficient et la valeur du point.');
+    const opts = has ? r.comps : [];
+    if (simSel && !opts.some(c => c.id === simSel)) simSel = '';
+    $('sSelW').hidden = !opts.length;
+    $('sSel').innerHTML = '<option value="">Mois normal</option>' + opts.map(c => `<option value="${esc(c.id)}" ${c.id === simSel ? 'selected' : ''}>${c.id === 'm13' ? 'Mois du 13e mois' : 'Mois avec ' + esc(c.label)}</option>`).join('');
+    const cm = opts.find(c => c.id === simSel) || null, nb = cm ? cm.times : 1, zero = {B: 0, cot: 0, net: 0, imposable: 0, tax: 0, pay: 0};
+    const ex = cm ? Object.fromEntries(Object.keys(zero).map(f => [f, cm[f] / nb])) : zero;      // part d'un seul versement
+    const mB = has ? r.brut + ex.B : 0, mCot = has ? r.mo.cot + ex.cot : 0, mNet = has ? r.mo.net + ex.net : 0, mImp = has ? r.mo.imposable + ex.imposable : 0, mTax = has ? r.taxM + ex.tax : 0, mPay = has ? r.pay + ex.pay : 0;
+    set('sBrut', v(has && r.brut)); set('sCot', has ? '−' + eur.format(r2(mCot)) : d); 
+    const reint = has ? r2(mImp - mNet) : 0;
+    $('sBuild').innerHTML = has ? `<div><span>Brut mensuel</span><span>${eur.format(r2(r.brut))}</span></div>
+      ${cm ? `<div><span>${esc(cm.label)}</span><span>+${eur.format(r2(ex.B))}</span></div>
+      <div class="strong"><span>Brut du mois</span><span>${eur.format(r2(mB))}</span></div>` : ''}
+      <div><span>Cotisations salariales</span><span>−${eur.format(r2(mCot))}</span></div>
+      <div class="strong"><span>Net avant impôts</span><span>${eur.format(r2(mNet))}</span></div>
+      ${reint > 0.005 ? `<div><span>Éléments réintégrés à l’impôt</span><span>+${eur.format(reint)}</span></div>` : ''}
+      <div class="strong"><span>Net imposable</span><span>${eur.format(r2(mImp))}</span></div>` : '<div><span class="mut">Renseignez le coefficient et la valeur du point.</span><span></span></div>';
+    $('sPayB').innerHTML = has ? `<div><span>Net avant impôts</span><span>${eur.format(r2(mNet))}</span></div>
+      <div><span>Impôts prélevés <span class="mut">${pctTxt(r2(r.rate))} du net imposable</span></span><span>−${eur.format(r2(mTax))}</span></div>` : '';
+    set('sRate', has ? pctTxt(r2(r.rate)) + (r.manual ? ' (imposé)' : '') : d); set('sAuto', has ? pctTxt(r2(r.auto)) : d); set('sPay', v(has && mPay)); set('sYear', v(has && r.year));
+    set('sPayLbl', cm ? (cm.id === 'm13' ? 'Net à payer le mois du 13e mois' : 'Net à payer le mois avec ' + cm.label) : 'Net à payer par mois');
+    set('sHeroSub', has ? (cm ? 'Mois normal ' + eur.format(r2(r.pay)) + ' + ' + cm.label + ' ' + eur.format(r2(ex.pay)) : r.comps.length ? 'Chaque mois, hors 13e mois et primes' : 'Chaque mois') : 'Renseignez le coefficient et la valeur du point.');
     const row = l => `<div><span>${esc(l[0])}${l[1] !== null ? ' <span class="mut">' + pctTxt(r2(l[1])) + '</span>' : ''}</span><span>${eur.format(r2(l[2]))}</span></div>`;
-    $('sLines').innerHTML = has ? r.mo.std.filter(l => l[2] > 0).map(row).join('') : '<div><span class="mut">Renseignez le coefficient et la valeur du point.</span><span></span></div>';
-    set('sStd', has ? eur.format(r2(r.mo.stdCot)) : d); set('sEmpTot', has ? eur.format(r2(r.mo.empCot)) : d);
+    $('sLines').innerHTML = has ? r.mo.std.filter(l => l[2] > 0).map(row).join('') + (cm ? `<div><span>${esc(cm.label)} <span class="mut">cotisations</span></span><span>${eur.format(r2(ex.cot))}</span></div>` : '') : '<div><span class="mut">Renseignez le coefficient et la valeur du point.</span><span></span></div>';
+    set('sStd', has ? eur.format(r2(r.mo.stdCot + ex.cot)) : d); set('sEmpTot', has ? eur.format(r2(r.mo.empCot)) : d);
     $('empList').hidden = !simEmp().length; $('empNone').hidden = simEmp().length > 0;
     $('empList').innerHTML = simEmp().map(x => { const a = has && r.mo.emp[x.id], fix = x.base === 'fixe', val = k => fix ? eur.format(simNum(x[k]) || 0) : pctTxt(simNum(x[k]) || 0);
       return `<button class="row" type="button" data-emp="${esc(x.id)}"><span class="dot dep"></span><span class="t"><b>${esc(x.label || EMP_KIND[x.kind])}</b><span>${x.label ? EMP_KIND[x.kind] + ' · ' : ''}${EMP_BASE[x.base]} · salarié ${val('sal')}${EMP_SAL_ONLY.includes(x.kind) ? '' : ' · employeur ' + val('emp')}</span></span>
@@ -442,8 +464,8 @@ function renderSim() {
       <div><span>Impôt selon le barème <span class="mut">${String(r2(r.parts)).replace('.', ',')} part${r.parts > 1 ? 's' : ''}</span></span><span>${eur.format(r2(r.ir.raw))}</span></div>
       ${r.ir.cap > 0.005 ? `<div><span>Plafonnement du quotient familial</span><span>+${eur.format(r2(r.ir.cap))}</span></div>` : ''}
       ${r.ir.dec > 0.005 ? `<div><span>Décote</span><span>−${eur.format(r2(r.ir.dec))}</span></div>` : ''}
-      <div><span>Taux moyen calculé</span><span>${pctTxt(r2(r.auto))}</span></div>` : '<div><span class="mut">Le calcul apparaît dès que le brut est connu.</span><span></span></div>';
-    $('sComps').innerHTML = has ? r.comps.map(c => `<div><span>${esc(c.label)} <span class="mut">brut ${eur.format(r2(c.B))}</span></span><span>${eur.format(r2(c.pay))}</span></div>`).join('') : '';
+      <div class="strong"><span>Impôt annuel du foyer</span><span>${eur.format(r2(r.ir.tax))}</span></div>` : '<div><span class="mut">Le calcul apparaît dès que le brut est connu.</span><span></span></div>';
+    $('sComps').innerHTML = has ? `<div><span>12 mois <span class="mut">net à payer × 12</span></span><span>${eur.format(r2(12 * r.pay))}</span></div>` + r.comps.map(c => `<div><span>${esc(c.label)} <span class="mut">brut ${eur.format(r2(c.B))}</span></span><span>${eur.format(r2(c.pay))}</span></div>`).join('') : '';
     $('sPrimes').innerHTML = primes.length ? primes.map(x => { const c = has && r.comps.find(y => y.id === x.id);
       return `<button class="row" type="button" data-pr="${esc(x.id)}"><span class="dot tam"></span><span class="t"><b>${esc(x.label || 'Prime')}</b><span>${x.mode === 'pts' ? esc(String(x.pts || 0).replace('.', ',')) + ' points' : pctTxt(simNum(x.pct) || 0) + ' ' + (x.base === 'libre' ? 'd’une valeur brute' : 'du brut mensuel')}${simNum(x.times) > 1 ? ' · ' + simNum(x.times) + ' fois par an' : ''}</span></span>
         <span class="v">${c ? eur.format(r2(c.B)) : ''}</span><span class="chev"></span></button>`; }).join('') : '';
@@ -452,6 +474,12 @@ function renderSim() {
   };
   $('incSim').querySelectorAll('[data-sim]').forEach(i => { const h = () => { p[i.dataset.sim] = i.type === 'checkbox' ? (i.checked ? '1' : '0') : i.value;
       if (i.dataset.sim === 'm13') $('sM13').hidden = !i.checked; save(); show(); }; i.oninput = h; if (i.type === 'checkbox') i.onchange = h; });
+  $('sSel').onchange = () => { simSel = $('sSel').value; show(); };
+  $('sResetYr').onclick = () => confirmSheet('Réinitialiser les valeurs ?', 'Les cotisations et le barème de l’impôt reprennent les valeurs en vigueur en 2026. Les cotisations propres à votre employeur ne changent pas.', 'Réinitialiser', () => {
+    const prev = state.income.simParams;
+    state.income.simParams = Object.assign(simDefaults(), SIM_2026);
+    save(); renderSim(); toast('Valeurs 2026 rétablies.', () => { state.income.simParams = prev; save(); renderSim(); });
+  });
   $('sEditPro').onclick = () => profSheet();
   $('sAddPr').onclick = () => primeSheet(null);
   $('sAddEmp').onclick = () => empSheet(null);

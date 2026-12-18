@@ -106,6 +106,11 @@ function normalize(d) {
     ['oth', 'fix', 'mut', 'prev'].forEach(k => delete p[k]); delete s.income.simPrev;
     s.meta.simEmp1 = true;
   }
+  if (!s.meta.lvBasis1) {          // chaque congé standard garde sa propre base de répartition (le réglage par défaut ne vaut que pour les nouveaux)
+    const b = s.leaveCfg.basis === 'debit' ? 'debit' : 'absence';
+    s.leaves.forEach(l => { if (l.typeId === 'std' && l.basis !== 'absence' && l.basis !== 'debit') l.basis = b; });
+    s.meta.lvBasis1 = true;
+  }
   if (!s.meta.simRet1) {          // simulateur de paie : retraite complémentaire et CEG regroupés sur un seul taux
     const q = s.income && s.income.simParams, z = v => Number(String(v || 0).replace(',', '.')), f = n => String(Math.round(n * 100) / 100).replace('.', ',');
     if (q) [['a1', 'c1'], ['a2', 'c2']].forEach(([k, e]) => { if (q[e] !== undefined) { q[k] = f(z(q[k]) + z(q[e])); delete q[e]; } });

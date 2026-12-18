@@ -234,9 +234,10 @@ function renderDraft(M, s, when) {
   const fv = v => v === null ? '' : String(v).replace('.', ',');
   const mInputs = [
     ...state.expenses.filter(x => calcOf(x) === 'tickets' && occurs(x, M + 1) && !isPaused(x, M + 1)).map(x => ({id: 'q_' + x.id, e: x, kind: 'q', eur: false, val: fv(ticketQty(x, M + 1)),
-      label: x.name + ' : tickets de ' + mLabel(M + 1, true), sub: 'à ' + eur.format(ticketPrice(x)) + ' l’unité'})),
-    ...state.expenses.filter(x => isPeage(x) && mIdx(x.start) === M + 1).map(x => ({id: 'u_' + x.id, e: x, kind: 'u', eur: true, val: fv(peageUse(x, M + 1)),
-      label: x.name + ' : péage prélevé en ' + mLabel(M + 1, true), sub: 'trajets de ' + mLabel(M, true) + ' · + frais ' + eur.format(feeAt(x, M + 1)) + ' si utilisé · retiré du solde'}))];
+      label: x.name, sub: 'tickets · ' + eur.format(ticketPrice(x)) + ' l’unité'})),
+    ...state.expenses.filter(x => isPeage(x) && mIdx(x.start) === M + 1).map(x => ({id: 'u_' + x.id, e: x, kind: 'u', eur: true,
+      val: (u => u === null ? '' : fv(u ? r2(u + feeAt(x, M + 1)) : 0))(peageUse(x, M + 1)),      // montant total prélevé, frais inclus
+      label: x.name, sub: 'péage · frais inclus'}))];
   let n = 0;
   const salState = !sal ? ['Manquant', 'bad'] : sal.source === 'mois' ? ['Saisi', 'ok'] : ['Par défaut', 'warn'];
   $('sesBody').innerHTML = `
@@ -250,7 +251,7 @@ function renderDraft(M, s, when) {
         : '<div><span class="neg">Aucun salaire défini pour ce mois</span><span></span></div>'}
       ${gF.map(g => `<div><span>${esc(g.name)} · alimente ${esc(mLabel(M + 1, true))}</span><span>${eur.format(g.amount)}</span></div>`).join('')}
       ${gE.map(g => `<div><span>${esc(g.name)} · vers l’épargne</span><span>${eur.format(g.amount)}</span></div>`).join('')}</div>
-      ${sal && sal.source === 'defaut' ? `<div class="note warnbox">Calcul fait avec le salaire par défaut : saisissez le net de la fiche de paie de ${esc(mLabel(M).toLowerCase())}.</div>` : ''}
+      ${sal && sal.source === 'defaut' ? `<div class="note warnbox slim"><b>Salaire par défaut</b> · à remplacer par la fiche de paie de ${esc(mLabel(M).toLowerCase())}</div>` : ''}
       <div class="stack"><button class="btn ${sal && sal.source === 'mois' ? 'sec' : ''}" id="sesSal" type="button">${sal && sal.source === 'mois' ? 'Gérer les salaires' : 'Saisir le salaire'} de ${esc(mLabel(M).toLowerCase())}</button></div></section>
     ${mInputs.length ? `<section class="card step">${stepHead(++n, 'Saisies du mois', null)}<div class="fgrid" id="sesInputs">${mInputs.map(x => `<div class="fl"><span>${esc(x.label)}<small>${esc(x.sub)}</small></span>
       <div class="${x.eur ? 'suffix' : ''}"><input inputmode="${x.eur ? 'decimal' : 'numeric'}" id="${x.id}" value="${esc(x.val)}" placeholder="${x.eur ? '0' : 'nombre'}"></div></div>`).join('')}</div></section>` : ''}
@@ -292,7 +293,7 @@ function renderDraft(M, s, when) {
     const raw = $(x.id).value.trim(), key = mStr(M + 1);
     const v = x.kind === 'q' ? (/^\d{1,3}$/.test(raw) ? Number(raw) : NaN) : parseAmount(raw);
     if (x.kind === 'q') { const map = (x.e.qty = x.e.qty || {}); if (raw === '') delete map[key]; else if (!Number.isNaN(v)) map[key] = v; }
-    else { if (raw === '') x.e.use = null; else if (!Number.isNaN(v)) x.e.use = v; }
+    else { if (raw === '') x.e.use = null; else if (!Number.isNaN(v)) x.e.use = v > 0 ? r2(Math.max(0, v - feeAt(x.e, M + 1))) : 0; }      // saisie = total ; on stocke hors frais
     saveSoon(); upd();
   }; });
   $('sesSal').onclick = () => openIncome(M);
