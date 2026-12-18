@@ -253,8 +253,9 @@ function renderDraft(M, s, when) {
       ${gE.map(g => `<div><span>${esc(g.name)} · vers l’épargne</span><span>${eur.format(g.amount)}</span></div>`).join('')}</div>
       ${sal && sal.source === 'defaut' ? `<div class="note warnbox slim"><b>Salaire par défaut</b> · à remplacer par la fiche de paie de ${esc(mLabel(M).toLowerCase())}</div>` : ''}
       <div class="stack"><button class="btn ${sal && sal.source === 'mois' ? 'sec' : ''}" id="sesSal" type="button">${sal && sal.source === 'mois' ? 'Gérer les salaires' : 'Saisir le salaire'} de ${esc(mLabel(M).toLowerCase())}</button></div></section>
-    ${mInputs.length ? `<section class="card step">${stepHead(++n, 'Saisies du mois', null)}<div class="fgrid" id="sesInputs">${mInputs.map(x => `<div class="fl"><span>${esc(x.label)}<small>${esc(x.sub)}</small></span>
-      <div class="${x.eur ? 'suffix' : ''}"><input inputmode="${x.eur ? 'decimal' : 'numeric'}" id="${x.id}" value="${esc(x.val)}" placeholder="${x.eur ? '0' : 'nombre'}"></div></div>`).join('')}</div></section>` : ''}
+    ${mInputs.length ? `<section class="card step">${stepHead(++n, 'Saisies du mois', null)}<div class="calc" id="sesInputs">${mInputs.map(x => `<div class="strong"><span>${esc(x.label)}</span>${x.val === '' ? '<span class="neg">à saisir</span>' : `<span>${x.kind === 'q' ? esc(x.val) : eur.format(parseNum(x.val))}</span>`}</div>
+      <div><span class="mut">${esc(x.sub)}</span><span></span></div>`).join('')}</div>
+      <p class="hint">À renseigner dans Dépenses, sur la ligne concernée.</p></section>` : ''}
     <section class="card step">${stepHead(++n, 'Soldes relevés au ' + esc(endOf(M)), null)}
       <div class="fgrid">${accs.map(a => balField(a, a.role === 'epargne' ? 'facultatif, pour l’historique' : (a.buffer ? 'y laisser ' + eur.format(a.buffer) : 'à vider entièrement'))).join('')}</div>
       <p class="hint">Touchez un solde pour le saisir, et y ajouter ou retirer des montants à anticiper (remboursement attendu, prélèvement à venir…).</p></section>
@@ -289,13 +290,6 @@ function renderDraft(M, s, when) {
       if (calc) d.balCalc[a.id] = calc; else delete d.balCalc[a.id];
       clearTimeout(sesTimer); save(); render(); });
   });
-  mInputs.forEach(x => { $(x.id).oninput = () => {
-    const raw = $(x.id).value.trim(), key = mStr(M + 1);
-    const v = x.kind === 'q' ? (/^\d{1,3}$/.test(raw) ? Number(raw) : NaN) : parseAmount(raw);
-    if (x.kind === 'q') { const map = (x.e.qty = x.e.qty || {}); if (raw === '') delete map[key]; else if (!Number.isNaN(v)) map[key] = v; }
-    else { if (raw === '') x.e.use = null; else if (!Number.isNaN(v)) x.e.use = v > 0 ? r2(Math.max(0, v - feeAt(x.e, M + 1))) : 0; }      // saisie = total ; on stocke hors frais
-    saveSoon(); upd();
-  }; });
   $('sesSal').onclick = () => openIncome(M);
 
   upd();
