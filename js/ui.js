@@ -132,8 +132,14 @@ function drawMp() {
   if (mpOpts.clearable) $('mpClear').onclick = () => { closeMp(); mpCb(null); };
 }
 function closeMp() { $('mpScrim').classList.remove('on'); }
-// bloque le défilement de la page tant qu'une feuille ou le sélecteur de mois est ouvert
-const syncScrollLock = () => document.documentElement.classList.toggle('modal-open', $('scrim').classList.contains('on') || $('mpScrim').classList.contains('on'));
+// fige la page à sa position tant qu'une feuille ou le sélecteur de mois est ouvert (body fixe) : sur iOS, le clavier fait sinon défiler la page derrière
+let lockY = 0;
+const syncScrollLock = () => {
+  const root = document.documentElement, lock = $('scrim').classList.contains('on') || $('mpScrim').classList.contains('on');
+  if (lock === root.classList.contains('modal-open')) return;
+  if (lock) { lockY = window.scrollY; root.style.setProperty('--lock-y', -lockY + 'px'); root.classList.add('modal-open'); }
+  else { root.classList.remove('modal-open'); window.scrollTo(0, lockY); }
+};
 ['scrim', 'mpScrim'].forEach(id => new MutationObserver(syncScrollLock).observe($(id), {attributes: true, attributeFilter: ['class']}));
 $('mpScrim').addEventListener('click', e => { if (e.target === $('mpScrim')) closeMp(); });
 // remplace chaque champ <input type="month"> par un bouton qui ouvre le sélecteur
