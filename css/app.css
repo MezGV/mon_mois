@@ -1,3 +1,8 @@
+/* VOICE: outil personnel de pilotage, calme et précis, comme une app bancaire bien faite.
+   IDEA: le tableau de virements d'un trésorier : l'argent part du salaire et se répartit.
+   PICTURE: le schéma de flux Salaire → Tampon → comptes, en tête de l'écran Comptes.
+   COLOUR and TYPE: gris très clair froid / anthracite bleuté, accent bleu marine (--btn), rouge alarme réservé aux erreurs ; Inter Tight + Inter.
+   LAYOUT: une colonne mobile, barre d'onglets en bas, feuilles modales qui montent du bas. */
 :root{color-scheme:light dark;
  --bg:light-dark(#f2f4f7,#111419);--card:light-dark(#fcfdfe,#1a1e25);--ink:light-dark(#1a2130,#e6e9ee);
  --mut:light-dark(#5d6676,#9ba4b1);--line:light-dark(#dde2e9,#2d333d);--soft:light-dark(#e8ecf1,#232932);
@@ -501,6 +506,7 @@ a.row{text-decoration:none}
 .tab svg .ray{stroke-width:2.6;stroke-linecap:butt}
 #mpScrim{z-index:40}
 html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
+html.modal-open body{position:fixed;left:0;right:0;top:var(--lock-y,0)}
 .scrim,#mpScrim,.sheet{overscroll-behavior:contain}
 #mp h3{font-size:18px}
 .sheet h3.sub{margin:16px 0 0}
